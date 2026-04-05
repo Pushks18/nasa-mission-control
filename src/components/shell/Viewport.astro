@@ -1,5 +1,6 @@
 ---
 // Viewport.astro — Central content area with HUD brackets
+import TimelineCloud from './TimelineCloud.astro';
 ---
 
 <main
@@ -21,7 +22,7 @@
   </div>
 
   <!-- Welcome content (default state) -->
-  <div id="welcome-content" class="text-center flex flex-col items-center justify-center h-full px-8">
+  <div id="welcome-content" class="text-center flex flex-col items-center pt-[15vh] overflow-y-auto h-full px-8">
     <div class="text-amber-400 text-4xl tracking-[12px] font-bold mb-2">N A S A</div>
     <div class="text-gray-200 text-lg tracking-[6px] mb-1">M I S S I O N &nbsp; C O N T R O L</div>
     <div class="text-amber-500 text-sm mt-6 mb-1">WELCOME, COMMANDER</div>
@@ -70,6 +71,8 @@
     <div class="text-gray-600 text-xs">
       Press a number key (1-9) or &#8984;K to search
     </div>
+
+    <TimelineCloud />
   </div>
 
   <!-- Station content (hidden until a station is loaded) -->
