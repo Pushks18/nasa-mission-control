@@ -25,6 +25,48 @@ interface LightboxState {
   alt: string;
 }
 
+interface CuratedImage {
+  src: string;
+  caption: string;
+}
+
+interface CuratedCollection {
+  title: string;
+  images: CuratedImage[];
+}
+
+const CURATED_COLLECTIONS: CuratedCollection[] = [
+  {
+    title: "APOLLO MISSIONS",
+    images: [
+      { src: "https://images-assets.nasa.gov/image/as11-40-5874/as11-40-5874~thumb.jpg", caption: "Buzz Aldrin on the Moon" },
+      { src: "https://images-assets.nasa.gov/image/as11-40-5903/as11-40-5903~thumb.jpg", caption: "Apollo 11 bootprint" },
+      { src: "https://images-assets.nasa.gov/image/as17-134-20382/as17-134-20382~thumb.jpg", caption: "Blue Marble - Earth from Apollo 17" },
+      { src: "https://images-assets.nasa.gov/image/as08-14-2383/as08-14-2383~thumb.jpg", caption: "Earthrise - Apollo 8" },
+    ]
+  },
+  {
+    title: "SPACE SHUTTLE",
+    images: [
+      { src: "https://images-assets.nasa.gov/image/jsc2011e067589/jsc2011e067589~medium.jpg", caption: "STS-135 Final Launch" },
+      { src: "https://images-assets.nasa.gov/image/sts066-129-005/sts066-129-005~medium.jpg", caption: "Shuttle in Orbit" },
+    ]
+  },
+  {
+    title: "INTERNATIONAL SPACE STATION",
+    images: [
+      { src: "https://images-assets.nasa.gov/image/iss040e090540/iss040e090540~thumb.jpg", caption: "ISS over Earth" },
+      { src: "https://images-assets.nasa.gov/image/iss042e099123/iss042e099123~medium.jpg", caption: "Cupola View" },
+    ]
+  },
+  {
+    title: "JAMES WEBB SPACE TELESCOPE",
+    images: [
+      { src: "https://images-assets.nasa.gov/image/PIA23122/PIA23122~thumb.jpg", caption: "JWST Mirror" },
+    ]
+  }
+];
+
 export default function GalleryStation() {
   const [apod, setApod] = useState<ApodData | null>(null);
   const [rovers, setRovers] = useState<RoverPhoto[]>([]);
@@ -151,6 +193,55 @@ export default function GalleryStation() {
             {apod.explanation}
           </div>
         )}
+      </section>
+
+      {/* Divider */}
+      <div className="shrink-0 mx-4" style={{ borderTop: '1px solid rgba(236,72,153,0.15)' }} />
+
+      {/* ── Curated Collections Section ─────────────────────────────────────── */}
+      <section className="shrink-0 px-4">
+        <div className="text-[9px] tracking-[3px] mb-4" style={{ color: 'rgba(236,72,153,0.6)' }}>
+          CURATED COLLECTIONS
+        </div>
+        <div className="flex flex-col gap-6">
+          {CURATED_COLLECTIONS.map((collection) => (
+            <div key={collection.title}>
+              <div className="text-[10px] tracking-[2px] mb-2 font-bold" style={{ color: 'rgba(249,168,212,0.8)' }}>
+                {collection.title}
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {collection.images.map((image) => (
+                  <div
+                    key={image.src}
+                    className="relative overflow-hidden cursor-pointer group"
+                    style={{ border: '1px solid rgba(236,72,153,0.15)', aspectRatio: '1' }}
+                    onClick={() => openLightbox(image.src, image.caption)}
+                  >
+                    <img
+                      src={image.src}
+                      alt={image.caption}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    {/* Overlay on hover */}
+                    <div
+                      className="absolute inset-0 flex flex-col justify-end px-2 py-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                      style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%)' }}
+                    >
+                      <div className="text-[8px] tracking-wider leading-tight" style={{ color: '#f9a8d4' }}>
+                        {image.caption}
+                      </div>
+                    </div>
+                    {/* Hover border */}
+                    <div
+                      className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"
+                      style={{ border: '1px solid rgba(236,72,153,0.5)' }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Divider */}
