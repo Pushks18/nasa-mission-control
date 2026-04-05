@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 const vertexShader = `
@@ -14,13 +14,15 @@ const fragmentShader = `
   uniform vec2 uResolution;
   uniform float uMass;
   uniform float uTime;
+  uniform float uCamRotX;
+  uniform float uCamRotY;
+  uniform float uCamDist;
 
   #define MAX_ITERATIONS 200
   #define STEP_SIZE 0.1
   #define PI 3.1415926535897932384626433832795
   #define TAU 6.283185307179586476925286766559
 
-  vec3 camPos = vec3(0.0, 2.0, -10.0);
   vec3 blackholePos = vec3(0.0, 0.0, 0.0);
 
   float innerDiskRadius = 2.5;
@@ -79,7 +81,7 @@ const fragmentShader = `
     return vec4(col, 1.0);
   }
 
-  vec4 raytrace(vec3 rayDir, vec3 rayPos) {
+  vec4 raytrace(vec3 rayDir, vec3 rayPos, vec3 camOrigin) {
     vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
     vec4 diskColor = vec4(0.0);
 
@@ -109,7 +111,7 @@ const fragmentShader = `
         float dopplerShift = sqrt((1.0 - velocity) / (1.0 + velocity));
 
         // Gravitational redshift
-        float gravitationalShift = sqrt((1.0 - 2.0 / dist) / (1.0 - 2.0 / length(camPos)));
+        float gravitationalShift = sqrt((1.0 - 2.0 / dist) / (1.0 - 2.0 / length(camOrigin)));
 
         // Disk density with FBM rings
         float diskDensity = 1.0 - length(steppedRayPos / vec3(outerDiskRadius, 1.0, outerDiskRadius));
@@ -119,7 +121,7 @@ const fragmentShader = `
         float deltaDiskRadius = outerDiskRadius - innerDiskRadius;
         float diskDist = dist - innerDiskRadius;
         vec3 uvw = vec3(
-          (atan(steppedRayPos.z, abs(steppedRayPos.x)) / TAU) - (diskTwist / sqrt(dist)),
+          (atan(steppedRayPos.z, abs(steppedRayPos.x)) / TAU) - (diskTwist / sqrt(dist)) + uTime * 0.1,
           pow(diskDist / deltaDiskRadius, 2.0) + ((flowRate / TAU) / deltaDiskRadius),
           steppedRayPos.y * 0.5 + 0.5
         ) / 2.0;
@@ -156,10 +158,23 @@ const fragmentShader = `
     innerDiskRadius = 2.5 * massScale;
     outerDiskRadius = 7.0 * massScale;
 
-    vec3 rayDir = normalize(vec3(uv, 1.0));
+    // Camera position from rotation uniforms
+    float camDist = uCamDist;
+    vec3 camPos = vec3(
+      camDist * sin(uCamRotY) * cos(uCamRotX),
+      camDist * sin(uCamRotX),
+      -camDist * cos(uCamRotY) * cos(uCamRotX)
+    );
+
+    // Compute a look-at direction
+    vec3 forward = normalize(blackholePos - camPos);
+    vec3 right = normalize(cross(forward, vec3(0.0, 1.0, 0.0)));
+    vec3 up = cross(right, forward);
+
+    vec3 rayDir = normalize(forward + uv.x * right + uv.y * up);
     vec3 rayPos = camPos;
 
-    gl_FragColor = raytrace(rayDir, rayPos);
+    gl_FragColor = raytrace(rayDir, rayPos, camPos);
   }
 `;
 
@@ -172,6 +187,11 @@ export default function BlackHoleShader({ mass }: Props) {
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const materialRef = useRef<THREE.ShaderMaterial | null>(null);
   const animFrameRef = useRef<number>(0);
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [rotation, setRotation] = useState({ x: 0.2, y: 0 });
+  const [zoom, setZoom] = useState(10);
+  const lastMouse = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -200,6 +220,9 @@ export default function BlackHoleShader({ mass }: Props) {
         uResolution: { value: new THREE.Vector2(width, height) },
         uMass: { value: mass },
         uTime: { value: 0 },
+        uCamRotX: { value: 0.2 },
+        uCamRotY: { value: 0 },
+        uCamDist: { value: 10 },
       },
       vertexShader,
       fragmentShader,
@@ -236,17 +259,63 @@ export default function BlackHoleShader({ mass }: Props) {
     }
   }, [mass]);
 
+  // Update camera rotation uniforms
+  useEffect(() => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uCamRotX.value = rotation.x;
+      materialRef.current.uniforms.uCamRotY.value = rotation.y;
+    }
+  }, [rotation]);
+
+  // Update zoom uniform
+  useEffect(() => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uCamDist.value = zoom;
+    }
+  }, [zoom]);
+
   return (
-    <div
-      ref={containerRef}
-      style={{
-        width: '100%',
-        height: '100%',
-        minHeight: 350,
-        borderRadius: 6,
-        overflow: 'hidden',
-        border: '1px solid rgba(239,68,68,0.15)',
-      }}
-    />
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}>
+      <div
+        ref={containerRef}
+        onMouseDown={(e) => { setIsDragging(true); lastMouse.current = { x: e.clientX, y: e.clientY }; }}
+        onMouseMove={(e) => {
+          if (!isDragging) return;
+          const dx = (e.clientX - lastMouse.current.x) * 0.005;
+          const dy = (e.clientY - lastMouse.current.y) * 0.005;
+          setRotation(prev => ({
+            x: Math.max(-0.8, Math.min(0.8, prev.x + dy)),
+            y: prev.y + dx,
+          }));
+          lastMouse.current = { x: e.clientX, y: e.clientY };
+        }}
+        onMouseUp={() => setIsDragging(false)}
+        onMouseLeave={() => setIsDragging(false)}
+        onWheel={(e) => {
+          e.preventDefault();
+          setZoom(prev => Math.max(4, Math.min(20, prev + e.deltaY * 0.01)));
+        }}
+        style={{
+          width: '100%',
+          flex: 1,
+          minHeight: 350,
+          borderRadius: 6,
+          overflow: 'hidden',
+          border: '1px solid rgba(239,68,68,0.15)',
+          cursor: isDragging ? 'grabbing' : 'grab',
+        }}
+      />
+      <p style={{
+        color: '#6b7280',
+        fontSize: 10,
+        textAlign: 'center',
+        marginTop: 6,
+        marginBottom: 0,
+        fontFamily: 'ui-monospace, monospace',
+        letterSpacing: 1,
+      }}>
+        Click and drag to orbit &bull; Scroll to zoom
+      </p>
+    </div>
   );
 }
