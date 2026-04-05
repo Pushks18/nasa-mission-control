@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import CrewCard from '../ui/CrewCard.astro';
+
+const astronauts = await getCollection('astronauts');
+
+// Deterministic pseudo-random rotation using Math.sin seed
+function getRotation(index: number): number {
+  const seed = Math.sin(index * 9301 + 49297) * 233280;
+  const rand = seed - Math.floor(seed);
+  // range: -4 to +4 degrees
+  return parseFloat(((rand - 0.5) * 8).toFixed(2));
+}
+---
+
+<section class="crew-station station-enter">
+  <header class="crew-station__header">
+    <span class="crew-station__label">STATION 02</span>
+    <h2 class="crew-station__title">CREW MANIFEST</h2>
+    <div class="crew-station__line"></div>
+  </header>
+
+  <div class="crew-station__grid">
+    {astronauts.map((entry, i) => (
+      <CrewCard
+        firstName={entry.data.name.first}
+        lastName={entry.data.name.last}
+        mission={entry.data.missions[0] ?? '—'}
+        role={entry.data.role}
+        achievement={entry.data.achievement}
+        status={entry.data.status}
+        rotation={getRotation(i)}
+      />
+    ))}
+  </div>
+</section>
+
+<style>
+  .crew-station {
+    padding: 1.5rem;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .crew-station__header {
+    margin-bottom: 1.25rem;
+  }
+
+  .crew-station__label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: #f59e0b66;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .crew-station__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #f59e0b;
+    letter-spacing: 0.15em;
+  }
+
+  .crew-station__line {
+    height: 1px;
+    background: linear-gradient(to right, #f59e0b44, transparent);
+    margin-top: 0.5rem;
+  }
+
+  .crew-station__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .crew-station__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

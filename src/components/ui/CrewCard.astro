@@ -1,0 +1,111 @@
+---
+interface Props {
+  firstName: string;
+  lastName: string;
+  mission: string;
+  role: string;
+  achievement: string;
+  status: 'active' | 'retired' | 'deceased';
+  rotation: number;
+}
+
+const { firstName, lastName, mission, role, achievement, status, rotation } = Astro.props;
+
+const statusColor: Record<string, string> = {
+  active: '#4ade80',
+  retired: '#94a3b8',
+  deceased: '#ef4444',
+};
+
+const color = statusColor[status] ?? '#94a3b8';
+
+const initial = firstName.charAt(0).toUpperCase();
+const displayName = `${lastName.toUpperCase()}, ${initial}.`;
+---
+
+<div
+  class="crew-card"
+  style={`transform: rotate(${rotation}deg);`}
+>
+  <!-- Astronaut photo placeholder -->
+  <div class="crew-card__photo">
+    <span class="crew-card__emoji">👨‍🚀</span>
+  </div>
+
+  <!-- Info -->
+  <div class="crew-card__body">
+    <div class="crew-card__name">{displayName}</div>
+    <div class="crew-card__mission">{mission}</div>
+    <div class="crew-card__role">{role}</div>
+    <div
+      class="crew-card__achievement"
+      style={`background: ${color}11; border-color: ${color}33; color: ${color}`}
+    >
+      {achievement}
+    </div>
+  </div>
+</div>
+
+<style>
+  .crew-card {
+    background: #0d1117;
+    border: 1px solid #1e2d40;
+    border-radius: 4px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    cursor: default;
+    /* transition and hover defined in hud.css */
+  }
+
+  .crew-card__photo {
+    background: linear-gradient(135deg, #1e2d40, #0d1a2a);
+    border-radius: 3px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #1e2d4066;
+  }
+
+  .crew-card__emoji {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .crew-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .crew-card__name {
+    color: #f59e0b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .crew-card__mission {
+    font-size: 0.6rem;
+    color: #94a3b8;
+    letter-spacing: 0.08em;
+  }
+
+  .crew-card__role {
+    font-size: 0.55rem;
+    color: #60a5fa99;
+    letter-spacing: 0.08em;
+  }
+
+  .crew-card__achievement {
+    font-size: 0.55rem;
+    padding: 0.2rem 0.35rem;
+    border: 1px solid;
+    border-radius: 2px;
+    margin-top: 0.25rem;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+  }
+</style>
