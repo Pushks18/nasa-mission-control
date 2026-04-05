@@ -7,9 +7,10 @@ interface Props {
   achievement: string;
   status: 'active' | 'retired' | 'deceased';
   rotation: number;
+  photo?: string;
 }
 
-const { firstName, lastName, mission, role, achievement, status, rotation } = Astro.props;
+const { firstName, lastName, mission, role, achievement, status, rotation, photo } = Astro.props;
 
 const statusColor: Record<string, string> = {
   active: '#4ade80',
@@ -27,9 +28,19 @@ const displayName = `${lastName.toUpperCase()}, ${initial}.`;
   class="crew-card"
   style={`transform: rotate(${rotation}deg);`}
 >
-  <!-- Astronaut photo placeholder -->
+  <!-- Astronaut photo -->
   <div class="crew-card__photo">
-    <span class="crew-card__emoji">👨‍🚀</span>
+    {photo ? (
+      <img
+        src={photo}
+        alt={`${firstName} ${lastName}`}
+        class="crew-card__img"
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <span class="crew-card__emoji">👨‍🚀</span>
+    )}
   </div>
 
   <!-- Info -->
@@ -62,11 +73,22 @@ const displayName = `${lastName.toUpperCase()}, ${initial}.`;
   .crew-card__photo {
     background: linear-gradient(135deg, #1e2d40, #0d1a2a);
     border-radius: 3px;
-    height: 80px;
+    aspect-ratio: 1 / 1;
     display: flex;
     align-items: center;
     justify-content: center;
     border: 1px solid #1e2d4066;
+    overflow: hidden;
+  }
+
+  .crew-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+    border: 1px solid rgba(200, 180, 140, 0.15);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.4);
+    display: block;
   }
 
   .crew-card__emoji {
