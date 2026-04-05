@@ -1,0 +1,164 @@
+---
+interface Props {
+  program: string;
+  name: string;
+  years: string;
+  status: 'completed' | 'active' | 'planned';
+  crewedFlights: number;
+  totalAstronauts: number;
+  totalFlightTime: string;
+  slug: string;
+  featured?: boolean;
+}
+
+const {
+  program,
+  name,
+  years,
+  status,
+  crewedFlights,
+  totalAstronauts,
+  totalFlightTime,
+  slug,
+  featured = false,
+} = Astro.props;
+
+const statusColor: Record<string, string> = {
+  completed: '#4ade80',
+  active: '#f59e0b',
+  planned: '#60a5fa',
+};
+
+const statusLabel: Record<string, string> = {
+  completed: 'COMPLETED',
+  active: 'ACTIVE',
+  planned: 'PLANNED',
+};
+
+const color = statusColor[status];
+const label = statusLabel[status];
+---
+
+<div
+  class:list={['mission-card panel-glow', { 'mission-card--featured': featured }]}
+  style={`border-color: ${color}33; --panel-color: ${status === 'completed' ? '74, 222, 128' : status === 'active' ? '245, 158, 11' : '96, 165, 250'}; ${featured ? `box-shadow: 0 0 0 2px ${color}66;` : ''}`}
+>
+  <!-- Top: name + status badge -->
+  <div class="mission-card__header">
+    <div>
+      <div class="mission-card__program" style={`color: ${color}99`}>{program}</div>
+      <div class="mission-card__name">{name}</div>
+    </div>
+    <span class="mission-card__badge" style={`color: ${color}; border-color: ${color}55; background: ${color}11`}>
+      {label}
+    </span>
+  </div>
+
+  <!-- Years -->
+  <div class="mission-card__years">{years}</div>
+
+  <!-- Stats grid -->
+  <div class="mission-card__stats">
+    <div class="mission-card__stat">
+      <div class="mission-card__stat-value" style={`color: ${color}`}>{crewedFlights}</div>
+      <div class="mission-card__stat-label">FLIGHTS</div>
+    </div>
+    <div class="mission-card__stat">
+      <div class="mission-card__stat-value" style={`color: ${color}`}>{totalAstronauts}</div>
+      <div class="mission-card__stat-label">ASTRONAUTS</div>
+    </div>
+    <div class="mission-card__stat">
+      <div class="mission-card__stat-value mission-card__stat-value--sm" style={`color: ${color}`}>{totalFlightTime}</div>
+      <div class="mission-card__stat-label">FLIGHT TIME</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .mission-card {
+    background: #0d1117;
+    border: 1px solid #1e2d40;
+    border-radius: 4px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: transform 0.2s ease;
+  }
+
+  .mission-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .mission-card--featured {
+    position: relative;
+  }
+
+  .mission-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .mission-card__program {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.1rem;
+  }
+
+  .mission-card__name {
+    color: #f59e0b;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+  }
+
+  .mission-card__badge {
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .mission-card__years {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    letter-spacing: 0.08em;
+  }
+
+  .mission-card__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #1e2d40;
+  }
+
+  .mission-card__stat {
+    text-align: center;
+  }
+
+  .mission-card__stat-value {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .mission-card__stat-value--sm {
+    font-size: 0.65rem;
+  }
+
+  .mission-card__stat-label {
+    font-size: 0.5rem;
+    color: #94a3b8;
+    letter-spacing: 0.1em;
+    margin-top: 0.2rem;
+  }
+</style>

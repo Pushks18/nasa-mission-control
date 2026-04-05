@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import MissionCard from '../ui/MissionCard.astro';
+
+const allMissions = await getCollection('missions');
+
+const ORDER = ['mercury', 'gemini', 'apollo', 'skylab', 'shuttle', 'iss', 'artemis'];
+
+const missions = [...allMissions].sort((a, b) => {
+  const ai = ORDER.indexOf(a.id);
+  const bi = ORDER.indexOf(b.id);
+  return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+});
+---
+
+<section class="missions-station station-enter">
+  <header class="missions-station__header">
+    <span class="missions-station__label">STATION 01</span>
+    <h2 class="missions-station__title">MISSIONS ARCHIVE</h2>
+    <div class="missions-station__line"></div>
+  </header>
+
+  <div class="missions-station__grid">
+    {missions.map((entry) => (
+      <MissionCard
+        program={entry.data.program}
+        name={entry.data.name}
+        years={entry.data.years}
+        status={entry.data.status}
+        crewedFlights={entry.data.crewedFlights}
+        totalAstronauts={entry.data.totalAstronauts}
+        totalFlightTime={entry.data.totalFlightTime}
+        slug={entry.id}
+        featured={entry.data.featured}
+      />
+    ))}
+  </div>
+</section>
+
+<style>
+  .missions-station {
+    padding: 1.5rem;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .missions-station__header {
+    margin-bottom: 1.25rem;
+  }
+
+  .missions-station__label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: #4ade8066;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .missions-station__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #4ade80;
+    letter-spacing: 0.15em;
+  }
+
+  .missions-station__line {
+    height: 1px;
+    background: linear-gradient(to right, #4ade8044, transparent);
+    margin-top: 0.5rem;
+  }
+
+  .missions-station__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem;
+  }
+</style>
