@@ -892,18 +892,18 @@ const TABS: { id: SimId; label: string }[] = [
 export default function PhysicsLab() {
   const [activeTab, setActiveTab] = useState<SimId>('orbital');
 
-  // Get the active simulator's content
-  const getSimulator = () => {
-    switch (activeTab) {
-      case 'orbital': return OrbitalControls();
-      case 'rocket': return RocketControls();
-      case 'blackhole': return BlackHoleControls();
-      case 'transfer': return TransferControls();
-      case 'emc2': return Emc2Controls();
-    }
-  };
+  // Each simulator uses hooks, so we must call ALL of them every render
+  // to maintain stable hook ordering. We show/hide based on activeTab.
+  const orbital = OrbitalControls();
+  const rocket = RocketControls();
+  const blackhole = BlackHoleControls();
+  const transfer = TransferControls();
+  const emc2 = Emc2Controls();
 
-  const sim = getSimulator();
+  const sims: Record<SimId, ReturnType<typeof OrbitalControls>> = {
+    orbital, rocket, blackhole, transfer, emc2,
+  };
+  const sim = sims[activeTab];
 
   return (
     <div style={{ fontFamily: 'ui-monospace, monospace', color: '#e5e7eb', height: '100%', display: 'flex', flexDirection: 'column' }}>
