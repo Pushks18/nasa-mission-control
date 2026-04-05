@@ -1,0 +1,149 @@
+---
+import { getCollection } from 'astro:content';
+
+const topics = await getCollection('science');
+
+// Render all entries
+const rendered = await Promise.all(
+  topics.map(async (entry) => {
+    const { Content } = await entry.render();
+    return { entry, Content };
+  })
+);
+---
+
+<section class="science-station station-enter">
+  <header class="science-station__header">
+    <span class="science-station__label">STATION 09</span>
+    <h2 class="science-station__title">THE SCIENCE</h2>
+    <div class="science-station__line"></div>
+  </header>
+
+  <div class="science-station__grid">
+    {rendered.map(({ entry, Content }) => (
+      <div class="science-card panel-glow" style="--panel-color: 148, 163, 184;">
+        <div class="science-card__header">
+          <h3 class="science-card__title">{entry.data.title}</h3>
+          <span class="science-card__category">{entry.data.category}</span>
+        </div>
+        <div class="science-card__body prose">
+          <Content />
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .science-station {
+    padding: 1.5rem;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .science-station__header {
+    margin-bottom: 1.25rem;
+  }
+
+  .science-station__label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: #94a3b866;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .science-station__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 0.15em;
+  }
+
+  .science-station__line {
+    height: 1px;
+    background: linear-gradient(to right, #94a3b844, transparent);
+    margin-top: 0.5rem;
+  }
+
+  .science-station__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+  }
+
+  /* Science card */
+  .science-card {
+    background: #0d1117;
+    border: 1px solid #1e2d40;
+    border-radius: 4px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .science-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .science-card__title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: 0.05em;
+  }
+
+  .science-card__category {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    color: #94a3b8;
+    background: #1e2d40;
+    padding: 0.15rem 0.4rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+
+  /* Prose styles for markdown content */
+  .science-card__body.prose :global(p) {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+  }
+
+  .science-card__body.prose :global(h2),
+  .science-card__body.prose :global(h3) {
+    font-size: 0.7rem;
+    color: #60a5fa;
+    letter-spacing: 0.08em;
+    margin-top: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .science-card__body.prose :global(ul),
+  .science-card__body.prose :global(ol) {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    line-height: 1.6;
+    padding-left: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .science-card__body.prose :global(li) {
+    margin-bottom: 0.2rem;
+  }
+
+  .science-card__body.prose :global(strong) {
+    color: #e2e8f0;
+  }
+
+  .science-card__body.prose :global(em) {
+    color: #f59e0b;
+  }
+</style>

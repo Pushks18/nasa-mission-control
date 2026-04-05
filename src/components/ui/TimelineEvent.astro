@@ -1,0 +1,128 @@
+---
+interface Props {
+  date: string;
+  era: string;
+  title: string;
+  description: string;
+  significance: string;
+}
+
+const { date, era, title, description, significance } = Astro.props;
+
+const eraColors: Record<string, string> = {
+  'Space Race': '#ef4444',
+  'Apollo Era': '#f59e0b',
+  'Shuttle Era': '#60a5fa',
+  'ISS Era': '#a855f7',
+  'Artemis Era': '#4ade80',
+};
+
+const color = eraColors[era] ?? '#94a3b8';
+
+// Extract year from date string
+const year = date.split('-')[0] ?? date;
+---
+
+<div class="timeline-event">
+  <!-- Left: dot + line -->
+  <div class="timeline-event__spine">
+    <div class="timeline-event__dot" style={`background: ${color}; box-shadow: 0 0 6px ${color}66`}></div>
+    <div class="timeline-event__line" style={`background: ${color}22`}></div>
+  </div>
+
+  <!-- Right: card -->
+  <div class="timeline-event__card" style={`border-color: ${color}33`}>
+    <div class="timeline-event__card-top">
+      <div class="timeline-event__title">{title}</div>
+      <div class="timeline-event__year" style={`color: ${color}`}>{year}</div>
+    </div>
+    <div class="timeline-event__era" style={`color: ${color}88`}>{era}</div>
+    <p class="timeline-event__description">{description}</p>
+    <div class="timeline-event__significance" style={`color: ${color}99`}>
+      ◆ {significance}
+    </div>
+  </div>
+</div>
+
+<style>
+  .timeline-event {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .timeline-event__spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 12px;
+    padding-top: 0.35rem;
+  }
+
+  .timeline-event__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .timeline-event__line {
+    width: 2px;
+    flex: 1;
+    min-height: 20px;
+    margin-top: 4px;
+  }
+
+  .timeline-event__card {
+    background: #0d1117;
+    border: 1px solid #1e2d40;
+    border-radius: 4px;
+    padding: 0.6rem 0.75rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-event__card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .timeline-event__title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: 0.05em;
+  }
+
+  .timeline-event__year {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .timeline-event__era {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .timeline-event__description {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    line-height: 1.5;
+    margin-top: 0.15rem;
+  }
+
+  .timeline-event__significance {
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    margin-top: 0.15rem;
+  }
+</style>

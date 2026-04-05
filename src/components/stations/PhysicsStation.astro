@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import EquationCard from '../ui/EquationCard.astro';
+
+const equations = await getCollection('equations');
+
+// Extract first paragraph from body as description
+function getDescription(body: string | undefined): string {
+  if (!body) return '';
+  const paragraphs = body.trim().split(/\n\n+/);
+  return paragraphs[0]?.trim() ?? '';
+}
+---
+
+<section class="physics-station station-enter">
+  <header class="physics-station__header">
+    <span class="physics-station__label">STATION 05</span>
+    <h2 class="physics-station__title">PHYSICS LAB</h2>
+    <div class="physics-station__line"></div>
+  </header>
+
+  <div class="physics-station__grid">
+    {equations.map((entry) => (
+      <EquationCard
+        name={entry.data.name}
+        equation={entry.data.equation}
+        discoverer={entry.data.discoverer}
+        year={entry.data.year}
+        field={entry.data.field}
+        spaceApplication={entry.data.spaceApplication}
+        description={getDescription(entry.body)}
+      />
+    ))}
+  </div>
+</section>
+
+<style>
+  .physics-station {
+    padding: 1.5rem;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .physics-station__header {
+    margin-bottom: 1.25rem;
+  }
+
+  .physics-station__label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: #ef444466;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .physics-station__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ef4444;
+    letter-spacing: 0.15em;
+  }
+
+  .physics-station__line {
+    height: 1px;
+    background: linear-gradient(to right, #ef444444, transparent);
+    margin-top: 0.5rem;
+  }
+
+  .physics-station__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 700px) {
+    .physics-station__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

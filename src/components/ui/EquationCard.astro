@@ -1,0 +1,102 @@
+---
+interface Props {
+  name: string;
+  equation: string;
+  discoverer: string;
+  year: number;
+  field: string;
+  spaceApplication: string;
+  description: string;
+}
+
+const { name, equation, discoverer, year, field, spaceApplication, description } = Astro.props;
+---
+
+<div class="equation-card panel-glow" style="--panel-color: 239, 68, 68;">
+  <!-- Field label -->
+  <div class="equation-card__field">{field}</div>
+
+  <!-- Equation (center stage) -->
+  <div class="equation-card__eq-wrap">
+    <div class="equation-card__equation font-serif">{equation}</div>
+  </div>
+
+  <!-- Description -->
+  <p class="equation-card__description">{description}</p>
+
+  <!-- Space application -->
+  <p class="equation-card__application">{spaceApplication}</p>
+
+  <!-- Attribution -->
+  <div class="equation-card__attribution">
+    {discoverer.toUpperCase()}, {year} · {name.toUpperCase()}
+  </div>
+</div>
+
+<style>
+  .equation-card {
+    background: #0d1117;
+    border: 1px solid #ef444433;
+    border-radius: 4px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    position: relative;
+    transition: transform 0.2s ease;
+  }
+
+  .equation-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .equation-card__field {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+    color: #ef444499;
+    text-transform: uppercase;
+  }
+
+  .equation-card__eq-wrap {
+    text-align: center;
+    padding: 1rem 0.5rem;
+    border-bottom: 1px solid #ef444422;
+    border-top: 1px solid #ef444422;
+    margin-top: 0.5rem;
+  }
+
+  .equation-card__equation {
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: #eab308;
+    line-height: 1.4;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+
+  .equation-card__description {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .equation-card__application {
+    font-size: 0.6rem;
+    color: #60a5fa99;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .equation-card__attribution {
+    font-size: 0.5rem;
+    color: #ef444466;
+    letter-spacing: 0.1em;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid #ef444422;
+  }
+</style>

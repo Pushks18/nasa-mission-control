@@ -1,0 +1,255 @@
+---
+import { getCollection } from 'astro:content';
+
+const artemisItems = await getCollection('artemisRoadmap');
+const inhabitationItems = await getCollection('inhabitationRoadmap');
+
+const statusColors: Record<string, string> = {
+  completed: '#4ade80',
+  upcoming: '#f59e0b',
+  planned: '#60a5fa',
+  current: '#4ade80',
+  concept: '#a855f7',
+};
+
+function getStatusColor(status: string): string {
+  return statusColors[status.toLowerCase()] ?? '#94a3b8';
+}
+---
+
+<section class="future-station station-enter">
+  <header class="future-station__header">
+    <span class="future-station__label">STATION 06</span>
+    <h2 class="future-station__title">THE FUTURE</h2>
+    <div class="future-station__line"></div>
+  </header>
+
+  <div class="future-station__content">
+
+    <!-- Artemis Roadmap -->
+    <div class="future-station__section">
+      <h3 class="future-station__section-title">ARTEMIS PROGRAM ROADMAP</h3>
+      <div class="future-station__list">
+        {artemisItems.map((entry) => {
+          const color = getStatusColor(entry.data.status);
+          return (
+            <div class="roadmap-item" style={`border-color: ${color}33`}>
+              <div class="roadmap-item__top">
+                <div class="roadmap-item__mission">{entry.data.mission}</div>
+                <span class="roadmap-item__badge" style={`color: ${color}; border-color: ${color}55; background: ${color}11`}>
+                  {entry.data.status.toUpperCase()}
+                </span>
+              </div>
+              <div class="roadmap-item__date">{entry.data.date}</div>
+              <p class="roadmap-item__desc">{entry.data.description}</p>
+              <div class="roadmap-item__milestone" style={`color: ${color}99`}>
+                ◆ {entry.data.milestone}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <!-- Space Inhabitation Roadmap -->
+    <div class="future-station__section">
+      <h3 class="future-station__section-title">SPACE INHABITATION ROADMAP</h3>
+      <div class="future-station__list">
+        {inhabitationItems.map((entry) => {
+          const color = getStatusColor(entry.data.status);
+          return (
+            <div class="inhabitation-item" style={`border-color: ${color}33`}>
+              <div class="inhabitation-item__top">
+                <div class="inhabitation-item__stage-badge" style={`color: ${color}; border-color: ${color}55`}>
+                  STAGE {entry.data.stage}
+                </div>
+                <div class="inhabitation-item__name">{entry.data.name}</div>
+                <span class="roadmap-item__badge" style={`color: ${color}; border-color: ${color}55; background: ${color}11`}>
+                  {entry.data.status.toUpperCase()}
+                </span>
+              </div>
+              <div class="inhabitation-item__meta">
+                <span>{entry.data.location}</span>
+                <span class="inhabitation-item__sep">·</span>
+                <span>{entry.data.timeline}</span>
+              </div>
+              <p class="roadmap-item__desc">{entry.data.description}</p>
+              <div class="inhabitation-item__tech">
+                <span class="inhabitation-item__tag">TECH:</span> {entry.data.technology}
+              </div>
+              <div class="inhabitation-item__challenges">
+                <span class="inhabitation-item__tag">CHALLENGES:</span> {entry.data.challenges}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .future-station {
+    padding: 1.5rem;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .future-station__header {
+    margin-bottom: 1.25rem;
+  }
+
+  .future-station__label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: #60a5fa66;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .future-station__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #60a5fa;
+    letter-spacing: 0.15em;
+  }
+
+  .future-station__line {
+    height: 1px;
+    background: linear-gradient(to right, #60a5fa44, transparent);
+    margin-top: 0.5rem;
+  }
+
+  .future-station__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .future-station__section-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: #94a3b8;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid #1e2d40;
+  }
+
+  .future-station__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  /* Roadmap item */
+  .roadmap-item {
+    background: #0d1117;
+    border: 1px solid #1e2d40;
+    border-radius: 4px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .roadmap-item__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .roadmap-item__mission {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: 0.05em;
+  }
+
+  .roadmap-item__badge {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .roadmap-item__date {
+    font-size: 0.6rem;
+    color: #94a3b8;
+    letter-spacing: 0.08em;
+  }
+
+  .roadmap-item__desc {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .roadmap-item__milestone {
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* Inhabitation item */
+  .inhabitation-item {
+    background: #0d1117;
+    border: 1px solid #1e2d40;
+    border-radius: 4px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .inhabitation-item__top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .inhabitation-item__stage-badge {
+    font-size: 0.5rem;
+    letter-spacing: 0.12em;
+    padding: 0.1rem 0.3rem;
+    border: 1px solid;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .inhabitation-item__name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: 0.05em;
+    flex: 1;
+  }
+
+  .inhabitation-item__meta {
+    font-size: 0.6rem;
+    color: #94a3b8;
+    letter-spacing: 0.06em;
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .inhabitation-item__sep {
+    opacity: 0.4;
+  }
+
+  .inhabitation-item__tech,
+  .inhabitation-item__challenges {
+    font-size: 0.6rem;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+
+  .inhabitation-item__tag {
+    color: #60a5fa66;
+    letter-spacing: 0.08em;
+  }
+</style>

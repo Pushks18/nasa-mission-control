@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import VehicleBlueprint from '../ui/VehicleBlueprint.astro';
+
+const vehicles = await getCollection('vehicles');
+---
+
+<section class="vehicles-station station-enter">
+  <header class="vehicles-station__header">
+    <span class="vehicles-station__label">STATION 03</span>
+    <h2 class="vehicles-station__title">SPACECRAFT GALLERY</h2>
+    <div class="vehicles-station__line"></div>
+  </header>
+
+  <div class="vehicles-station__grid">
+    {vehicles.map((entry) => (
+      <VehicleBlueprint
+        name={entry.data.name}
+        manufacturer={entry.data.manufacturer}
+        height={entry.data.height}
+        mass={entry.data.mass}
+        thrust={entry.data.thrust}
+        crewCapacity={entry.data.crewCapacity}
+        missionType={entry.data.missionType}
+        status={entry.data.status}
+        era={entry.data.era}
+      />
+    ))}
+  </div>
+</section>
+
+<style>
+  .vehicles-station {
+    padding: 1.5rem;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .vehicles-station__header {
+    margin-bottom: 1.25rem;
+  }
+
+  .vehicles-station__label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: #60a5fa66;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .vehicles-station__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #60a5fa;
+    letter-spacing: 0.15em;
+  }
+
+  .vehicles-station__line {
+    height: 1px;
+    background: linear-gradient(to right, #60a5fa44, transparent);
+    margin-top: 0.5rem;
+  }
+
+  .vehicles-station__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+  }
+</style>
