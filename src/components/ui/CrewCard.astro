@@ -8,9 +8,13 @@ interface Props {
   status: 'active' | 'retired' | 'deceased';
   rotation: number;
   photo?: string;
+  bio?: string;
+  missions?: string[];
+  programs?: string[];
+  evaTime?: string;
 }
 
-const { firstName, lastName, mission, role, achievement, status, rotation, photo } = Astro.props;
+const { firstName, lastName, mission, role, achievement, status, rotation, photo, bio, missions, programs, evaTime } = Astro.props;
 
 const statusColor: Record<string, string> = {
   active: '#4ade80',
@@ -22,11 +26,25 @@ const color = statusColor[status] ?? '#94a3b8';
 
 const initial = firstName.charAt(0).toUpperCase();
 const displayName = `${lastName.toUpperCase()}, ${initial}.`;
+
+const photoHtml = photo ? '<img src="' + photo + '" alt="' + firstName + ' ' + lastName + '" />' : '';
+const bioHtml = bio ? '<p>' + bio + '</p>' : '';
+const evaHtml = evaTime ? '<span class="detail-stat" style="color:#a855f7;">EVA: ' + evaTime + '</span>' : '';
+const missionsHtml = missions && missions.length > 0 ? '<h3>Missions</h3><p>' + missions.join(', ') + '</p>' : '';
+const programsHtml = programs && programs.length > 0 ? '<h3>Programs</h3><p>' + programs.join(', ') + '</p>' : '';
+const detailHtml = photoHtml +
+  '<h2>' + firstName + ' ' + lastName + '</h2>' +
+  '<p style="color:#60a5fa;font-size:0.8rem;letter-spacing:1px;">' + role + ' &bull; ' + status.toUpperCase() + '</p>' +
+  bioHtml +
+  '<div style="margin:8px 0;"><span class="detail-stat" style="color:' + color + ';">' + achievement + '</span>' + evaHtml + '</div>' +
+  missionsHtml +
+  programsHtml;
 ---
 
 <div
   class="crew-card"
-  style={`transform: rotate(${rotation}deg);`}
+  style={`transform: rotate(${rotation}deg);cursor:pointer;`}
+  data-detail={detailHtml}
 >
   <!-- Astronaut photo -->
   <div class="crew-card__photo">

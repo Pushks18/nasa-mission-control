@@ -21,6 +21,15 @@ const color = eraColors[era] ?? '#94a3b8';
 
 // Extract year from date string
 const year = date.split('-')[0] ?? date;
+
+const detailHtml = `
+  <h2>${title}</h2>
+  <p style="color:${color};font-size:0.8rem;letter-spacing:1px;">${era} &bull; ${date}</p>
+  <h3>Description</h3>
+  <p>${description}</p>
+  <h3>Significance</h3>
+  <p style="color:${color}99;">&#9670; ${significance}</p>
+`;
 ---
 
 <div class="timeline-event">
@@ -31,7 +40,7 @@ const year = date.split('-')[0] ?? date;
   </div>
 
   <!-- Right: card -->
-  <div class="timeline-event__card" style={`border-color: ${color}33`}>
+  <div class="timeline-event__card" style={`border-color: ${color}33;cursor:pointer;`} data-detail={detailHtml}>
     <div class="timeline-event__card-top">
       <div class="timeline-event__title">{title}</div>
       <div class="timeline-event__year" style={`color: ${color}`}>{year}</div>

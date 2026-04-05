@@ -9,6 +9,7 @@ interface Props {
   totalFlightTime: string;
   slug: string;
   featured?: boolean;
+  objectives?: string[];
 }
 
 const {
@@ -21,6 +22,7 @@ const {
   totalFlightTime,
   slug,
   featured = false,
+  objectives = [],
 } = Astro.props;
 
 const statusColor: Record<string, string> = {
@@ -37,11 +39,28 @@ const statusLabel: Record<string, string> = {
 
 const color = statusColor[status];
 const label = statusLabel[status];
+
+const objectivesHtml = objectives.length > 0
+  ? '<h3>Objectives</h3><ul style="list-style:disc;padding-left:1.25rem;color:#9ca3af;font-size:0.875rem;line-height:1.7;">' +
+    objectives.map((o) => '<li>' + o + '</li>').join('') +
+    '</ul>'
+  : '';
+const detailHtml =
+  '<h2>' + name + '</h2>' +
+  '<p style="color:#f59e0b;font-size:0.8rem;letter-spacing:1px;">' + years + ' &bull; ' + label + '</p>' +
+  objectivesHtml +
+  '<h3>Statistics</h3>' +
+  '<div style="margin-top:8px;">' +
+  '<span class="detail-stat" style="color:#60a5fa;">Crewed Flights: ' + crewedFlights + '</span>' +
+  '<span class="detail-stat" style="color:#f59e0b;">Astronauts: ' + totalAstronauts + '</span>' +
+  '<span class="detail-stat" style="color:#4ade80;">Flight Time: ' + totalFlightTime + '</span>' +
+  '</div>';
 ---
 
 <div
   class:list={['mission-card panel-glow', { 'mission-card--featured': featured }]}
-  style={`border-color: ${color}33; --panel-color: ${status === 'completed' ? '74, 222, 128' : status === 'active' ? '245, 158, 11' : '96, 165, 250'}; ${featured ? `box-shadow: 0 0 0 2px ${color}66;` : ''}`}
+  style={`border-color: ${color}33; --panel-color: ${status === 'completed' ? '74, 222, 128' : status === 'active' ? '245, 158, 11' : '96, 165, 250'}; ${featured ? `box-shadow: 0 0 0 2px ${color}66;` : ''}cursor:pointer;`}
+  data-detail={detailHtml}
 >
   <!-- Top: name + status badge -->
   <div class="mission-card__header">

@@ -158,6 +158,36 @@ export async function activateStation(id: StationId): Promise<void> {
   }
 }
 
+// ─── Detail overlay ───────────────────────────────────────────────────────────
+
+function showDetail(html: string) {
+  let overlay = document.getElementById('detail-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'detail-overlay';
+    overlay.style.cssText =
+      'position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:40px;';
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay!.classList.add('hidden');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') overlay?.classList.add('hidden');
+    });
+
+    document.body.appendChild(overlay);
+  }
+
+  overlay.innerHTML = `
+    <div style="max-width:700px;width:100%;max-height:80vh;overflow-y:auto;background:#0f1219;border:1px solid rgba(74,222,128,0.2);border-radius:8px;padding:24px;color:#e5e7eb;font-family:ui-monospace,monospace;">
+      <button onclick="this.closest('#detail-overlay').classList.add('hidden')" style="float:right;background:none;border:1px solid rgba(255,255,255,0.2);color:#999;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:monospace;">ESC</button>
+      ${html}
+    </div>
+  `;
+  overlay.classList.remove('hidden');
+}
+
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
 export function initNavigation(): void {
@@ -167,6 +197,14 @@ export function initNavigation(): void {
       const id = el.dataset.station as StationId;
       if (id) activateStation(id);
     });
+  });
+
+  // Event delegation for card detail overlays
+  document.addEventListener('click', (e) => {
+    const card = (e.target as HTMLElement).closest('[data-detail]');
+    if (!card) return;
+    const detailHtml = card.getAttribute('data-detail');
+    if (detailHtml) showDetail(detailHtml);
   });
 
   // Keyboard shortcuts

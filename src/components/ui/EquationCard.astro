@@ -17,9 +17,23 @@ const renderedEquation = katex.renderToString(equation, {
   throwOnError: false,
   displayMode: true,
 });
+
+const detailHtml = `
+  <h2>${name}</h2>
+  <p style="color:#ef4444;font-size:0.8rem;letter-spacing:1px;">${field} &bull; ${discoverer}, ${year}</p>
+  <div style="text-align:center;padding:16px;border:1px solid rgba(239,68,68,0.2);border-radius:4px;margin:12px 0;font-size:1.5rem;color:#eab308;">${equation}</div>
+  <h3>Description</h3>
+  <p>${description}</p>
+  <h3>Space Application</h3>
+  <p>${spaceApplication}</p>
+  <div style="margin-top:12px;">
+    <span class="detail-stat" style="color:#ef4444;">${field}</span>
+    <span class="detail-stat" style="color:#9ca3af;">Discovered ${year}</span>
+  </div>
+`;
 ---
 
-<div class="equation-card panel-glow" style="--panel-color: 239, 68, 68;">
+<div class="equation-card panel-glow" style="--panel-color: 239, 68, 68;cursor:pointer;" data-detail={detailHtml}>
   <!-- Field label -->
   <div class="equation-card__field">{field}</div>
 

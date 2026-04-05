@@ -246,6 +246,60 @@
 }
 
 /* ------------------------------------------------------------
+   Detail overlay
+   ------------------------------------------------------------ */
+#detail-overlay {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#detail-overlay:not(.hidden) {
+  opacity: 1;
+}
+
+#detail-overlay.hidden {
+  display: none;
+}
+
+#detail-overlay h2 {
+  color: #4ade80;
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+#detail-overlay h3 {
+  color: #f59e0b;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  margin: 16px 0 8px;
+}
+
+#detail-overlay p {
+  color: #9ca3af;
+  line-height: 1.7;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+}
+
+#detail-overlay .detail-stat {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid rgba(96,165,250,0.2);
+  border-radius: 4px;
+  margin: 4px;
+  font-size: 0.8rem;
+}
+
+#detail-overlay img {
+  max-width: 200px;
+  border-radius: 4px;
+  border: 1px solid rgba(245,158,11,0.3);
+  float: right;
+  margin: 0 0 12px 12px;
+}
+
+/* ------------------------------------------------------------
    Reduced motion — disable all custom animations
    ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
