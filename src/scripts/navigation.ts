@@ -65,6 +65,12 @@ export function deactivateStation(): void {
     content.innerHTML = '';
   }
 
+  // Hide special containers
+  const liveContainer = document.getElementById('live-station-container');
+  if (liveContainer) liveContainer.classList.add('hidden');
+  const galleryContainer = document.getElementById('gallery-station-container');
+  if (galleryContainer) galleryContainer.classList.add('hidden');
+
   currentStation = null;
 }
 
@@ -94,10 +100,16 @@ export async function activateStation(id: StationId): Promise<void> {
     `;
   }
 
-  // For live/gallery stations, dispatch a custom event instead of fetching
+  // For live/gallery stations, show/hide their dedicated containers
+  const liveContainer = document.getElementById('live-station-container');
+  if (liveContainer) liveContainer.classList.toggle('hidden', id !== 'live');
+  const galleryContainer = document.getElementById('gallery-station-container');
+  if (galleryContainer) galleryContainer.classList.toggle('hidden', id !== 'gallery');
+
   if (EVENT_STATIONS.has(id)) {
+    // Clear loading text since container handles its own display
+    if (content) content.innerHTML = '';
     window.dispatchEvent(new CustomEvent('station-change', { detail: { id } }));
-    // Content will be handled by the station component listening for this event
     return;
   }
 

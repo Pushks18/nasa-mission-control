@@ -8,6 +8,7 @@ import FunctionKeyBar from '../components/shell/FunctionKeyBar.astro';
 import Viewport from '../components/shell/Viewport.astro';
 import Starfield from '../components/shell/Starfield.tsx';
 import CommandPalette from '../components/navigation/CommandPalette.tsx';
+import LiveDataStation from '../components/stations/LiveDataStation.tsx';
 
 const leftPanels = [
   { id: 'missions', label: 'MISSIONS',  fkey: 'F1', color: '#4ade80', line1: 'Mercury → Artemis', line2: '92 missions archived' },
@@ -96,6 +97,13 @@ const rightPanels = [
 
     <!-- Bottom function key bar -->
     <FunctionKeyBar />
+
+    <!-- Live station overlay container -->
+    <div id="live-station-container" class="hidden fixed inset-0 z-20 pointer-events-none">
+      <div class="absolute pointer-events-auto p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
+        <LiveDataStation client:load />
+      </div>
+    </div>
 
   </div>
 
