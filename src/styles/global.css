@@ -113,6 +113,38 @@ body {
   color: #60a5fa;
 }
 
+/* ============================================================
+   Size overhaul — make everything readable
+   Nothing smaller than 12px (text-xs). Body text minimum 14px (text-sm).
+   ============================================================ */
+
+/* Clamp all very small font sizes up to at least 12px */
+:root {
+  --text-min: 0.75rem; /* 12px */
+}
+
+/* Station labels / sub-labels */
+.missions-station__label,
+.crew-station__label,
+.vehicles-station__label,
+.physics-station__label,
+.future-station__label,
+.timeline-station__label,
+.science-station__label {
+  font-size: 0.75rem !important;
+}
+
+/* Station title headings — ensure at least text-sm */
+.missions-station__title,
+.crew-station__title,
+.vehicles-station__title,
+.physics-station__title,
+.future-station__title,
+.timeline-station__title,
+.science-station__title {
+  font-size: 1rem !important;
+}
+
 @media (max-width: 768px) {
   body {
     overflow: auto;

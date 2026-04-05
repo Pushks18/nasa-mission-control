@@ -34,15 +34,15 @@ const rgb = hexToRgb(color);
 >
   <!-- Function key + label -->
   <div class="flex items-center justify-between mb-2">
-    <span class="text-[10px] tracking-[2px] opacity-60">{fkey}</span>
-    <span class="text-[10px] tracking-[2px] font-bold">{label}</span>
+    <span class="text-xs tracking-[2px] opacity-60">{fkey}</span>
+    <span class="text-xs tracking-[2px] font-bold">{label}</span>
   </div>
 
   <!-- Divider -->
   <div class="border-t mb-2 opacity-20" style={`border-color: ${color};`}></div>
 
   <!-- Preview lines -->
-  <div class="text-[9px] tracking-wider opacity-70 leading-relaxed">
+  <div class="text-sm tracking-wider opacity-70 leading-relaxed">
     <div>{line1}</div>
     <div class="opacity-60">{line2}</div>
   </div>
