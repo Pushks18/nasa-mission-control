@@ -5,6 +5,7 @@ import { OrbitControls, Sphere, Line, Sparkles } from '@react-three/drei';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import * as THREE from 'three';
+import BlackHoleShader from '../interactive/BlackHoleShader';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -397,7 +398,6 @@ function RocketScene3D({ propellantFraction }: { propellantFraction: number }) {
 
 function BlackHoleControls() {
   const [mass, setMass] = useState(10);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const solarMass = 1.989e30;
   const c = 3e8;
@@ -405,91 +405,6 @@ function BlackHoleControls() {
   const M = mass * solarMass;
   const rs = (2 * G * M) / (c * c) / 1000;
   const photonSphere = 1.5 * rs;
-
-  useEffect(() => {
-    const cvs = canvasRef.current;
-    if (!cvs) return;
-    const ctx = cvs.getContext('2d');
-    if (!ctx) return;
-    const W = cvs.width;
-    const H = cvs.height;
-    const cx = W / 2;
-    const cy = H / 2;
-
-    ctx.fillStyle = '#020408';
-    ctx.fillRect(0, 0, W, H);
-
-    // Background stars
-    const rng = (seed: number) => {
-      let s = seed;
-      return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-    };
-    const rand = rng(42);
-    for (let i = 0; i < 200; i++) {
-      const sx = rand() * W;
-      const sy = rand() * H;
-      const dist = Math.sqrt((sx - cx) ** 2 + (sy - cy) ** 2);
-      const bhR = Math.min(mass * 1.5, 80);
-      if (dist > bhR + 20) {
-        // Gravitational lensing — shift stars near the hole
-        const shift = dist < bhR + 80 ? (bhR + 80 - dist) * 0.3 : 0;
-        const angle = Math.atan2(sy - cy, sx - cx);
-        const nsx = sx + Math.cos(angle + Math.PI / 2) * shift;
-        const nsy = sy + Math.sin(angle + Math.PI / 2) * shift;
-        const brightness = Math.max(0.2, 1 - shift / 30);
-        ctx.fillStyle = `rgba(255,255,255,${brightness * (0.3 + rand() * 0.7)})`;
-        ctx.fillRect(nsx, nsy, 1.5, 1.5);
-      }
-    }
-
-    const baseR = Math.min(mass * 1.5, 80);
-
-    // Warped grid lines
-    ctx.strokeStyle = 'rgba(239,68,68,0.08)';
-    ctx.lineWidth = 0.5;
-    for (let ring = 3; ring <= 8; ring++) {
-      const r = ring * 25;
-      ctx.beginPath();
-      for (let a = 0; a <= 360; a += 2) {
-        const rad = (a * Math.PI) / 180;
-        const warp = Math.max(0, 1 - baseR / r * 0.5);
-        const wr = r * warp;
-        const px = cx + Math.cos(rad) * wr;
-        const py = cy + Math.sin(rad) * wr;
-        if (a === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-    }
-
-    // Photon sphere
-    const psR = baseR * 1.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, psR, 0, Math.PI * 2);
-    ctx.setLineDash([4, 6]);
-    ctx.strokeStyle = 'rgba(251,191,36,0.4)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Event horizon
-    const ehGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, baseR);
-    ehGrad.addColorStop(0, '#000000');
-    ehGrad.addColorStop(0.9, '#000000');
-    ehGrad.addColorStop(1, 'rgba(30,0,50,0.8)');
-    ctx.beginPath();
-    ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
-    ctx.fillStyle = ehGrad;
-    ctx.fill();
-
-    // Labels
-    ctx.fillStyle = '#9ca3af';
-    ctx.font = '10px monospace';
-    ctx.fillText(`Event Horizon: ${rs.toFixed(1)} km`, 8, 16);
-    ctx.fillText(`Photon Sphere: ${photonSphere.toFixed(1)} km`, 8, 30);
-    ctx.fillStyle = '#fbbf24';
-    ctx.fillText('photon sphere', cx + psR + 5, cy - 5);
-  }, [mass, rs, photonSphere]);
 
   return {
     controls: (
@@ -502,50 +417,14 @@ function BlackHoleControls() {
         </div>
       </>
     ),
-    canvas: <canvas ref={canvasRef} width={500} height={300} style={{ width: '100%', height: '100%', borderRadius: 6, border: '1px solid rgba(239,68,68,0.15)' }} />,
-    scene: (
-      <Scene3D>
-        <BlackHoleScene3D mass={mass} />
-      </Scene3D>
+    canvas: (
+      <div style={{ height: '100%', minHeight: 400 }}>
+        <BlackHoleShader mass={mass} />
+      </div>
     ),
+    scene: null,
     equation: <EquationRef latex="r_s = \\frac{2GM}{c^2}" description="Schwarzschild Radius — The boundary of a non-rotating black hole" />,
   };
-}
-
-function BlackHoleScene3D({ mass }: { mass: number }) {
-  const { invalidate } = useThree();
-  const diskRef = useRef<THREE.Mesh>(null);
-
-  useEffect(() => { invalidate(); }, [mass, invalidate]);
-
-  useFrame((_, delta) => {
-    if (diskRef.current) {
-      diskRef.current.rotation.z += delta * 0.2;
-    }
-    invalidate();
-  });
-
-  const bhScale = 0.3 + mass * 0.015;
-
-  return (
-    <>
-      {/* Event horizon */}
-      <Sphere args={[bhScale, 32, 32]}>
-        <meshBasicMaterial color="black" />
-      </Sphere>
-      {/* Accretion disk */}
-      <mesh ref={diskRef} rotation={[Math.PI / 3, 0, 0]}>
-        <ringGeometry args={[bhScale * 1.4, bhScale * 3, 64]} />
-        <meshBasicMaterial color="#ff6b2b" transparent opacity={0.6} side={THREE.DoubleSide} />
-      </mesh>
-      {/* Outer glow ring */}
-      <mesh rotation={[Math.PI / 3, 0, 0]}>
-        <ringGeometry args={[bhScale * 3, bhScale * 3.5, 64]} />
-        <meshBasicMaterial color="#fbbf24" transparent opacity={0.15} side={THREE.DoubleSide} />
-      </mesh>
-      <Sparkles count={60} scale={[bhScale * 6, bhScale * 2, bhScale * 6]} size={1.5} speed={0.5} color="#ff8844" />
-    </>
-  );
 }
 
 // ─── Simulator 4: Hohmann Transfer ──────────────────────────────────────────
@@ -953,14 +832,23 @@ export default function PhysicsLab() {
 
         {/* Right: Visualizations */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0 }}>
-          {/* 2D Canvas */}
-          <div style={{ flex: 1, minHeight: 200 }}>
-            {sim.canvas}
-          </div>
-          {/* 3D Scene */}
-          <div style={{ flexShrink: 0 }}>
-            {sim.scene}
-          </div>
+          {sim.scene ? (
+            <>
+              {/* 2D Canvas */}
+              <div style={{ flex: 1, minHeight: 200 }}>
+                {sim.canvas}
+              </div>
+              {/* 3D Scene */}
+              <div style={{ flexShrink: 0 }}>
+                {sim.scene}
+              </div>
+            </>
+          ) : (
+            /* Full height canvas (for shader-based sims like black hole) */
+            <div style={{ flex: 1, minHeight: 400 }}>
+              {sim.canvas}
+            </div>
+          )}
         </div>
       </div>
     </div>
