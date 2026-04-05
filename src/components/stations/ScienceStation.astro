@@ -3,13 +3,45 @@ import { getCollection } from 'astro:content';
 
 const topics = await getCollection('science');
 
-// Render all entries
-const rendered = await Promise.all(
-  topics.map(async (entry) => {
-    const { Content } = await entry.render();
-    return { entry, Content };
-  })
-);
+// Parse entry.body into sections split by ## headings
+function parseSections(body: string): { heading: string; content: string }[] {
+  const lines = body.split('\n');
+  const sections: { heading: string; content: string }[] = [];
+  let current: { heading: string; content: string } | null = null;
+
+  for (const line of lines) {
+    if (line.startsWith('## ')) {
+      if (current) sections.push(current);
+      current = { heading: line.replace(/^##\s+/, ''), content: '' };
+    } else if (current) {
+      current.content += (current.content ? '\n' : '') + line;
+    }
+  }
+  if (current) sections.push(current);
+  return sections;
+}
+
+// Convert a content block (bullet lists + bold) to simple HTML
+function renderContent(content: string): string {
+  const lines = content.trim().split('\n').filter((l) => l.trim() !== '');
+  let html = '';
+  let inList = false;
+
+  for (const line of lines) {
+    const isBullet = line.startsWith('- ');
+    if (isBullet) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      const inner = line.slice(2).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      html += `<li>${inner}</li>`;
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      const inner = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      html += `<p>${inner}</p>`;
+    }
+  }
+  if (inList) html += '</ul>';
+  return html;
+}
 ---
 
 <section class="science-station station-enter">
@@ -20,17 +52,25 @@ const rendered = await Promise.all(
   </header>
 
   <div class="science-station__grid">
-    {rendered.map(({ entry, Content }) => (
-      <div class="science-card panel-glow" style="--panel-color: 148, 163, 184;">
-        <div class="science-card__header">
-          <h3 class="science-card__title">{entry.data.title}</h3>
-          <span class="science-card__category">{entry.data.category}</span>
+    {topics.map((entry) => {
+      const sections = parseSections(entry.body ?? '');
+      return (
+        <div class="science-card panel-glow" style="--panel-color: 148, 163, 184;">
+          <div class="science-card__header">
+            <h3 class="science-card__title">{entry.data.title}</h3>
+            <span class="science-card__category">{entry.data.category}</span>
+          </div>
+          <div class="science-card__body">
+            {sections.map((sec) => (
+              <div class="science-section">
+                <h4 class="science-section__heading">{sec.heading}</h4>
+                <div class="science-section__content" set:html={renderContent(sec.content)} />
+              </div>
+            ))}
+          </div>
         </div>
-        <div class="science-card__body prose">
-          <Content />
-        </div>
-      </div>
-    ))}
+      );
+    })}
   </div>
 </section>
 
@@ -46,7 +86,7 @@ const rendered = await Promise.all(
   }
 
   .science-station__label {
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     letter-spacing: 0.2em;
     color: #94a3b866;
     display: block;
@@ -91,14 +131,14 @@ const rendered = await Promise.all(
   }
 
   .science-card__title {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 700;
     color: #e2e8f0;
     letter-spacing: 0.05em;
   }
 
   .science-card__category {
-    font-size: 0.5rem;
+    font-size: 0.65rem;
     letter-spacing: 0.1em;
     color: #94a3b8;
     background: #1e2d40;
@@ -109,41 +149,40 @@ const rendered = await Promise.all(
     text-transform: uppercase;
   }
 
-  /* Prose styles for markdown content */
-  .science-card__body.prose :global(p) {
-    font-size: 0.65rem;
-    color: #94a3b8;
-    line-height: 1.6;
-    margin-bottom: 0.5rem;
+  /* Sections */
+  .science-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
   }
 
-  .science-card__body.prose :global(h2),
-  .science-card__body.prose :global(h3) {
-    font-size: 0.7rem;
+  .science-section__heading {
+    font-size: 0.75rem;
     color: #60a5fa;
     letter-spacing: 0.08em;
-    margin-top: 0.75rem;
     margin-bottom: 0.25rem;
   }
 
-  .science-card__body.prose :global(ul),
-  .science-card__body.prose :global(ol) {
-    font-size: 0.65rem;
+  .science-section__content :global(p) {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    line-height: 1.6;
+    margin-bottom: 0.35rem;
+  }
+
+  .science-section__content :global(ul) {
+    font-size: 0.75rem;
     color: #94a3b8;
     line-height: 1.6;
     padding-left: 1rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.35rem;
   }
 
-  .science-card__body.prose :global(li) {
+  .science-section__content :global(li) {
     margin-bottom: 0.2rem;
   }
 
-  .science-card__body.prose :global(strong) {
+  .science-section__content :global(strong) {
     color: #e2e8f0;
-  }
-
-  .science-card__body.prose :global(em) {
-    color: #f59e0b;
   }
 </style>
