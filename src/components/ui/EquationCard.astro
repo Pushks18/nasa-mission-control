@@ -1,4 +1,6 @@
 ---
+import katex from 'katex';
+
 interface Props {
   name: string;
   equation: string;
@@ -10,6 +12,11 @@ interface Props {
 }
 
 const { name, equation, discoverer, year, field, spaceApplication, description } = Astro.props;
+
+const renderedEquation = katex.renderToString(equation, {
+  throwOnError: false,
+  displayMode: true,
+});
 ---
 
 <div class="equation-card panel-glow" style="--panel-color: 239, 68, 68;">
@@ -18,7 +25,7 @@ const { name, equation, discoverer, year, field, spaceApplication, description }
 
   <!-- Equation (center stage) -->
   <div class="equation-card__eq-wrap">
-    <div class="equation-card__equation font-serif">{equation}</div>
+    <div class="equation-card__equation" set:html={renderedEquation}></div>
   </div>
 
   <!-- Description -->
