@@ -252,6 +252,9 @@ function RocketControls() {
   ];
   const canReach = milestones.filter((m) => deltaV >= m.dv).map((m) => m.name);
 
+  const particlesRef = useRef<{ x: number; y: number; life: number; vy: number }[]>([]);
+  const displayedPropRef = useRef(propellantFraction);
+
   useEffect(() => {
     const cvs = canvasRef.current;
     if (!cvs) return;
@@ -259,80 +262,138 @@ function RocketControls() {
     if (!ctx) return;
     const W = cvs.width;
     const H = cvs.height;
+    const particles = particlesRef.current;
 
-    ctx.fillStyle = '#050810';
-    ctx.fillRect(0, 0, W, H);
+    let animId: number;
 
-    // Grid
-    ctx.strokeStyle = 'rgba(239,68,68,0.06)';
-    ctx.lineWidth = 0.5;
-    for (let i = 0; i < W; i += 30) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
-    for (let i = 0; i < H; i += 30) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+    const draw = () => {
+      // Lerp displayed propellant toward target
+      displayedPropRef.current += (propellantFraction - displayedPropRef.current) * 0.08;
 
-    // Rocket body
-    const rx = 80;
-    const rw = 40;
-    const rh = 160;
-    const ry = H / 2 - rh / 2;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#050810';
+      ctx.fillRect(0, 0, W, H);
 
-    // Body
-    ctx.fillStyle = '#374151';
-    ctx.fillRect(rx, ry + 30, rw, rh - 30);
-    // Nose cone
-    ctx.beginPath();
-    ctx.moveTo(rx, ry + 30);
-    ctx.lineTo(rx + rw / 2, ry);
-    ctx.lineTo(rx + rw, ry + 30);
-    ctx.closePath();
-    ctx.fillStyle = '#ef4444';
-    ctx.fill();
+      // Grid
+      ctx.strokeStyle = 'rgba(239,68,68,0.06)';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < W; i += 30) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
+      for (let i = 0; i < H; i += 30) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
 
-    // Propellant section
-    const propH = (rh - 30) * (propellantFraction / 100);
-    ctx.fillStyle = 'rgba(249,115,22,0.6)';
-    ctx.fillRect(rx + 2, ry + 30 + (rh - 30 - propH), rw - 4, propH);
+      // Rocket body
+      const rx = 80;
+      const rw = 40;
+      const rh = 160;
+      const ry = H / 2 - rh / 2;
+      const nozzleX = rx + rw / 2;
+      const nozzleY = ry + rh;
 
-    // Labels
-    ctx.fillStyle = '#9ca3af';
-    ctx.font = '10px monospace';
-    ctx.fillText('PROPELLANT', rx - 10, ry + rh + 20);
-    ctx.fillText(`${propellantFraction}%`, rx + 10, ry + rh + 34);
-
-    // Delta-v bar
-    const barX = 180;
-    const barW = W - 200;
-    const barY = H / 2 - 10;
-    const barH = 20;
-    const maxDv = 50;
-
-    ctx.fillStyle = '#1f2937';
-    ctx.fillRect(barX, barY, barW, barH);
-
-    const fillW = Math.min(deltaV / maxDv, 1) * barW;
-    const barGrad = ctx.createLinearGradient(barX, 0, barX + fillW, 0);
-    barGrad.addColorStop(0, '#ef4444');
-    barGrad.addColorStop(1, '#f97316');
-    ctx.fillStyle = barGrad;
-    ctx.fillRect(barX, barY, fillW, barH);
-
-    // Milestone markers
-    ctx.font = '9px monospace';
-    milestones.forEach((m) => {
-      const mx = barX + (m.dv / maxDv) * barW;
-      ctx.strokeStyle = deltaV >= m.dv ? '#4ade80' : '#6b7280';
-      ctx.lineWidth = 1;
+      // Body
+      ctx.fillStyle = '#374151';
+      ctx.fillRect(rx, ry + 30, rw, rh - 30);
+      // Nose cone
       ctx.beginPath();
-      ctx.moveTo(mx, barY - 5);
-      ctx.lineTo(mx, barY + barH + 5);
-      ctx.stroke();
-      ctx.fillStyle = deltaV >= m.dv ? '#4ade80' : '#6b7280';
-      ctx.fillText(m.name, mx - 10, barY - 10);
-    });
+      ctx.moveTo(rx, ry + 30);
+      ctx.lineTo(rx + rw / 2, ry);
+      ctx.lineTo(rx + rw, ry + 30);
+      ctx.closePath();
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
 
-    // Delta-v label
-    ctx.fillStyle = '#ef4444';
-    ctx.font = 'bold 12px monospace';
-    ctx.fillText(`Δv = ${deltaV.toFixed(1)} km/s`, barX, barY - 25);
+      // Propellant section (smooth animated level)
+      const propH = (rh - 30) * (displayedPropRef.current / 100);
+      ctx.fillStyle = 'rgba(249,115,22,0.6)';
+      ctx.fillRect(rx + 2, ry + 30 + (rh - 30 - propH), rw - 4, propH);
+
+      // Exhaust particles
+      if (Math.random() > 0.5) {
+        particles.push({
+          x: nozzleX + (Math.random() - 0.5) * 10,
+          y: nozzleY,
+          life: 1.0,
+          vy: 2 + Math.random() * 3,
+        });
+      }
+      if (Math.random() > 0.6) {
+        particles.push({
+          x: nozzleX + (Math.random() - 0.5) * 14,
+          y: nozzleY,
+          life: 1.0,
+          vy: 1.5 + Math.random() * 2.5,
+        });
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.y += p.vy;
+        p.x += (Math.random() - 0.5) * 0.8;
+        p.life -= 0.02;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2 + (1 - p.life) * 1.5, 0, Math.PI * 2);
+        const r = Math.round(245 - (1 - p.life) * 100);
+        const g = Math.round(158 - (1 - p.life) * 120);
+        const b = Math.round(11 + (1 - p.life) * 30);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.life})`;
+        ctx.fill();
+      }
+
+      // Nozzle glow
+      const nGrad = ctx.createRadialGradient(nozzleX, nozzleY, 0, nozzleX, nozzleY, 18);
+      nGrad.addColorStop(0, 'rgba(249, 115, 22, 0.4)');
+      nGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      ctx.beginPath();
+      ctx.arc(nozzleX, nozzleY, 18, 0, Math.PI * 2);
+      ctx.fillStyle = nGrad;
+      ctx.fill();
+
+      // Labels
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '10px monospace';
+      ctx.fillText('PROPELLANT', rx - 10, ry + rh + 20);
+      ctx.fillText(`${propellantFraction}%`, rx + 10, ry + rh + 34);
+
+      // Delta-v bar
+      const barX = 180;
+      const barW = W - 200;
+      const barY = H / 2 - 10;
+      const barH = 20;
+      const maxDv = 50;
+
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(barX, barY, barW, barH);
+
+      const fillW = Math.min(deltaV / maxDv, 1) * barW;
+      const barGrad = ctx.createLinearGradient(barX, 0, barX + fillW, 0);
+      barGrad.addColorStop(0, '#ef4444');
+      barGrad.addColorStop(1, '#f97316');
+      ctx.fillStyle = barGrad;
+      ctx.fillRect(barX, barY, fillW, barH);
+
+      // Milestone markers
+      ctx.font = '9px monospace';
+      milestones.forEach((m) => {
+        const mx = barX + (m.dv / maxDv) * barW;
+        ctx.strokeStyle = deltaV >= m.dv ? '#4ade80' : '#6b7280';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(mx, barY - 5);
+        ctx.lineTo(mx, barY + barH + 5);
+        ctx.stroke();
+        ctx.fillStyle = deltaV >= m.dv ? '#4ade80' : '#6b7280';
+        ctx.fillText(m.name, mx - 10, barY - 10);
+      });
+
+      // Delta-v label
+      ctx.fillStyle = '#ef4444';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(`\u0394v = ${deltaV.toFixed(1)} km/s`, barX, barY - 25);
+
+      animId = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(animId);
   }, [exhaustVelocity, propellantFraction, totalMass, deltaV]);
 
   return {
@@ -351,18 +412,22 @@ function RocketControls() {
     canvas: <canvas ref={canvasRef} width={500} height={300} style={{ width: '100%', height: '100%', borderRadius: 6, border: '1px solid rgba(239,68,68,0.15)' }} />,
     scene: (
       <Scene3D>
-        <RocketScene3D propellantFraction={propellantFraction} />
+        <RocketScene3D propellantFraction={propellantFraction} exhaustVelocity={exhaustVelocity} />
       </Scene3D>
     ),
     equation: <EquationRef latex="\\Delta v = v_e \\ln\\frac{m_0}{m_f}" description="Tsiolkovsky Rocket Equation — The fundamental equation of rocket propulsion" />,
   };
 }
 
-function RocketScene3D({ propellantFraction }: { propellantFraction: number }) {
+function RocketScene3D({ propellantFraction, exhaustVelocity }: { propellantFraction: number; exhaustVelocity: number }) {
   const { invalidate } = useThree();
   const groupRef = useRef<THREE.Group>(null);
 
-  useEffect(() => { invalidate(); }, [propellantFraction, invalidate]);
+  const sparkleCount = Math.round(20 + (exhaustVelocity / 50) * 80);
+  const sparkleSpeed = 1 + (exhaustVelocity / 50) * 4;
+  const sparkleScale = 0.4 + (exhaustVelocity / 50) * 1.2;
+
+  useEffect(() => { invalidate(); }, [propellantFraction, exhaustVelocity, invalidate]);
 
   useFrame((_, delta) => {
     if (groupRef.current) {
@@ -388,8 +453,8 @@ function RocketScene3D({ propellantFraction }: { propellantFraction: number }) {
         <cylinderGeometry args={[0.25, 0.25, (propellantFraction / 100) * 2, 16]} />
         <meshStandardMaterial color="#f97316" transparent opacity={0.6} />
       </mesh>
-      {/* Exhaust */}
-      <Sparkles count={40} scale={[0.6, 1.5, 0.6]} position={[0, -1, 0]} size={2} speed={2} color="#ff6600" />
+      {/* Exhaust — dynamic based on exhaust velocity */}
+      <Sparkles count={sparkleCount} scale={[0.6, sparkleScale, 0.6]} position={[0, -1, 0]} size={2} speed={sparkleSpeed} color="#ff6600" />
     </group>
   );
 }
@@ -443,6 +508,8 @@ function TransferControls() {
   const totalDv = dv1 + dv2;
   const transferTime = Math.PI * Math.sqrt((r1 + r2) ** 3 / (8 * mu)) / 3600;
 
+  const transferPhaseRef = useRef(0);
+
   useEffect(() => {
     const cvs = canvasRef.current;
     if (!cvs) return;
@@ -453,84 +520,130 @@ function TransferControls() {
     const cx = W / 2;
     const cy = H / 2;
 
-    ctx.fillStyle = '#050810';
-    ctx.fillRect(0, 0, W, H);
+    let animId: number;
 
-    // Grid
-    ctx.strokeStyle = 'rgba(239,68,68,0.06)';
-    ctx.lineWidth = 0.5;
-    for (let i = 0; i < W; i += 30) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
-    for (let i = 0; i < H; i += 30) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#050810';
+      ctx.fillRect(0, 0, W, H);
 
-    const maxOrbit = earthRadius + 42000;
-    const scale = Math.min(W, H) * 0.42 / maxOrbit;
-    const earthR = earthRadius * scale;
-    const innerR = (earthRadius + departOrbit) * scale;
-    const outerR = (earthRadius + destOrbit) * scale;
+      // Grid
+      ctx.strokeStyle = 'rgba(239,68,68,0.06)';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < W; i += 30) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
+      for (let i = 0; i < H; i += 30) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
 
-    // Earth
-    const eGrad = ctx.createRadialGradient(cx, cy, earthR * 0.2, cx, cy, earthR);
-    eGrad.addColorStop(0, '#2dd4bf');
-    eGrad.addColorStop(1, '#1e3a5f');
-    ctx.beginPath();
-    ctx.arc(cx, cy, Math.max(earthR, 6), 0, Math.PI * 2);
-    ctx.fillStyle = eGrad;
-    ctx.fill();
+      const maxOrbit = earthRadius + 42000;
+      const scl = Math.min(W, H) * 0.42 / maxOrbit;
+      const earthR = earthRadius * scl;
+      const innerR = (earthRadius + departOrbit) * scl;
+      const outerR = (earthRadius + destOrbit) * scl;
 
-    // Inner orbit (blue)
-    ctx.beginPath();
-    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
-    ctx.strokeStyle = '#60a5fa';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Outer orbit (green)
-    ctx.beginPath();
-    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-    ctx.strokeStyle = '#4ade80';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Transfer ellipse (orange dashed)
-    const semiMajor = (innerR + outerR) / 2;
-    const semiMinor = Math.sqrt(innerR * outerR);
-    const ecx = cx + (semiMajor - innerR);
-
-    ctx.beginPath();
-    ctx.setLineDash([6, 4]);
-    ctx.strokeStyle = '#f97316';
-    ctx.lineWidth = 2;
-    // Draw top half of ellipse (transfer path)
-    for (let a = Math.PI; a <= Math.PI * 2; a += 0.02) {
-      const ex = ecx + semiMajor * Math.cos(a) * -1;
-      const ey = cy + semiMinor * Math.sin(a);
-      if (a === Math.PI) ctx.moveTo(ex, ey);
-      else ctx.lineTo(ex, ey);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Burn markers
-    const drawBurn = (x: number, y: number) => {
+      // Earth
+      const eGrad = ctx.createRadialGradient(cx, cy, earthR * 0.2, cx, cy, earthR);
+      eGrad.addColorStop(0, '#2dd4bf');
+      eGrad.addColorStop(1, '#1e3a5f');
       ctx.beginPath();
-      ctx.arc(x, y, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#ef4444';
-      ctx.shadowColor = '#ef4444';
+      ctx.arc(cx, cy, Math.max(earthR, 6), 0, Math.PI * 2);
+      ctx.fillStyle = eGrad;
+      ctx.fill();
+
+      // Inner orbit (blue)
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Outer orbit (green)
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Transfer ellipse (orange dashed)
+      const semiMajor = (innerR + outerR) / 2;
+      const semiMinor = Math.sqrt(innerR * outerR);
+      const ecx = cx + (semiMajor - innerR);
+
+      ctx.beginPath();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 2;
+      for (let a = Math.PI; a <= Math.PI * 2; a += 0.02) {
+        const ex = ecx + semiMajor * Math.cos(a) * -1;
+        const ey = cy + semiMinor * Math.sin(a);
+        if (a === Math.PI) ctx.moveTo(ex, ey);
+        else ctx.lineTo(ex, ey);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Burn markers (static)
+      ctx.beginPath();
+      ctx.arc(cx + innerR, cy, 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.5)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx - outerR, cy, 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.5)';
+      ctx.fill();
+
+      // Animated spacecraft
+      transferPhaseRef.current += 0.003;
+      if (transferPhaseRef.current > 3) transferPhaseRef.current = 0;
+      const tp = transferPhaseRef.current;
+
+      let scX: number, scY: number;
+      if (tp < 1) {
+        // On inner orbit
+        const a = tp * 2 * Math.PI;
+        scX = cx + innerR * Math.cos(a);
+        scY = cy + innerR * Math.sin(a);
+      } else if (tp < 2) {
+        // On transfer ellipse
+        const t = tp - 1;
+        const angle = Math.PI + Math.PI * t;
+        scX = ecx + semiMajor * Math.cos(angle) * -1;
+        scY = cy + semiMinor * Math.sin(angle);
+      } else {
+        // On outer orbit
+        const a = (tp - 2) * 2 * Math.PI + Math.PI;
+        scX = cx + outerR * Math.cos(a);
+        scY = cy + outerR * Math.sin(a);
+      }
+
+      // Draw spacecraft
+      ctx.beginPath();
+      ctx.arc(scX, scY, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.shadowColor = '#f59e0b';
       ctx.shadowBlur = 10;
       ctx.fill();
       ctx.shadowBlur = 0;
-    };
-    drawBurn(cx + innerR, cy); // Departure burn (right side)
-    drawBurn(cx - outerR, cy); // Arrival burn (left side)
 
-    // Labels
-    ctx.fillStyle = '#60a5fa';
-    ctx.font = '9px monospace';
-    ctx.fillText(`${departOrbit} km`, cx + innerR + 5, cy - 8);
-    ctx.fillStyle = '#4ade80';
-    ctx.fillText(`${destOrbit} km`, cx + outerR + 5, cy + 12);
-    ctx.fillStyle = '#f97316';
-    ctx.fillText('Transfer', cx - 25, cy - semiMinor - 5);
+      // Draw burn flash at transition points
+      if ((tp > 0.98 && tp < 1.05) || (tp > 1.95 && tp < 2.05)) {
+        ctx.beginPath();
+        ctx.arc(scX, scY, 12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.5)';
+        ctx.fill();
+      }
+
+      // Labels
+      ctx.fillStyle = '#60a5fa';
+      ctx.font = '9px monospace';
+      ctx.fillText(`${departOrbit} km`, cx + innerR + 5, cy - 8);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillText(`${destOrbit} km`, cx + outerR + 5, cy + 12);
+      ctx.fillStyle = '#f97316';
+      ctx.fillText('Transfer', cx - 25, cy - semiMinor - 5);
+
+      animId = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(animId);
   }, [departOrbit, destOrbit]);
 
   return {
@@ -634,6 +747,10 @@ function Emc2Controls() {
     return `${mantissa.toFixed(2)} x 10^${exp}`;
   };
 
+  const ringsRef = useRef<{ radius: number; opacity: number }[]>([]);
+  const pulsePhaseRef = useRef(0);
+  const frameCountRef = useRef(0);
+
   useEffect(() => {
     const cvs = canvasRef.current;
     if (!cvs) return;
@@ -641,64 +758,108 @@ function Emc2Controls() {
     if (!ctx) return;
     const W = cvs.width;
     const H = cvs.height;
+    const rings = ringsRef.current;
 
-    ctx.fillStyle = '#050810';
-    ctx.fillRect(0, 0, W, H);
+    let animId: number;
 
-    // Energy pulse ring
-    const cx = W / 2;
-    const cy = H / 2;
-    const maxR = Math.min(W, H) * 0.4;
-    const pulseR = maxR * Math.min(1, (massExp + 3) / 5);
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#050810';
+      ctx.fillRect(0, 0, W, H);
 
-    for (let r = pulseR; r > 5; r -= 15) {
-      const alpha = (r / pulseR) * 0.3;
+      pulsePhaseRef.current += 0.02;
+      frameCountRef.current++;
+
+      const cx = W / 2;
+      const cy = H / 2;
+      const maxR = Math.min(W, H) * 0.4;
+      const sphereRadius = maxR * Math.min(1, (massExp + 3) / 5) * 0.3;
+
+      // Spawn new expanding ring every ~60 frames
+      if (frameCountRef.current % 60 === 0) {
+        rings.push({ radius: Math.max(sphereRadius, 8), opacity: 1.0 });
+      }
+
+      // Draw expanding shockwave rings
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const ring = rings[i];
+        ring.radius += 1.5;
+        ring.opacity -= 0.01;
+        if (ring.opacity <= 0) { rings.splice(i, 1); continue; }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, ring.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(251,191,36,${ring.opacity})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Central pulsing glow
+      const pulseSize = Math.max(sphereRadius, 8) + Math.sin(pulsePhaseRef.current * 3) * 5;
+      const glowGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, pulseSize * 2);
+      glowGrad.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+      glowGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.15)');
+      glowGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = glowGrad;
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(251,191,36,${alpha})`;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
+      ctx.arc(cx, cy, pulseSize * 2, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Center glow
-    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, pulseR * 0.3);
-    grad.addColorStop(0, 'rgba(255,255,255,0.9)');
-    grad.addColorStop(0.5, 'rgba(251,191,36,0.4)');
-    grad.addColorStop(1, 'rgba(251,191,36,0)');
-    ctx.beginPath();
-    ctx.arc(cx, cy, pulseR * 0.3, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
+      // Static energy rings (base visualization)
+      const pulseR = maxR * Math.min(1, (massExp + 3) / 5);
+      for (let r = pulseR; r > 5; r -= 15) {
+        const alpha = (r / pulseR) * 0.15;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(251,191,36,${alpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
 
-    // Bar chart on the right
-    const barX = W * 0.6;
-    const barW = W * 0.35;
-    const bars = [
-      { label: 'TNT (tons)', value: Math.log10(Math.max(tntTons, 1)), max: 20, color: '#ef4444' },
-      { label: 'Hiroshimas', value: Math.log10(Math.max(hiroshimas, 0.01)), max: 15, color: '#f97316' },
-      { label: 'NYC days', value: Math.log10(Math.max(nycDays, 0.001)), max: 10, color: '#fbbf24' },
-    ];
+      // Center glow
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(pulseR * 0.3, 5));
+      grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+      grad.addColorStop(0.5, 'rgba(251,191,36,0.4)');
+      grad.addColorStop(1, 'rgba(251,191,36,0)');
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(pulseR * 0.3, 5), 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
 
-    bars.forEach((bar, i) => {
-      const by = 40 + i * 60;
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '10px monospace';
-      ctx.fillText(bar.label, barX, by - 5);
+      // Bar chart on the right
+      const barX = W * 0.6;
+      const barW = W * 0.35;
+      const bars = [
+        { label: 'TNT (tons)', value: Math.log10(Math.max(tntTons, 1)), max: 20, color: '#ef4444' },
+        { label: 'Hiroshimas', value: Math.log10(Math.max(hiroshimas, 0.01)), max: 15, color: '#f97316' },
+        { label: 'NYC days', value: Math.log10(Math.max(nycDays, 0.001)), max: 10, color: '#fbbf24' },
+      ];
 
-      ctx.fillStyle = '#1f2937';
-      ctx.fillRect(barX, by, barW, 16);
+      bars.forEach((bar, i) => {
+        const by = 40 + i * 60;
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '10px monospace';
+        ctx.fillText(bar.label, barX, by - 5);
 
-      const frac = Math.max(0, Math.min(1, bar.value / bar.max));
-      ctx.fillStyle = bar.color;
-      ctx.fillRect(barX, by, barW * frac, 16);
-    });
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(barX, by, barW, 16);
 
-    // Mass label
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 12px monospace';
-    ctx.fillText(`m = ${mass >= 1 ? mass.toFixed(mass < 10 ? 1 : 0) : mass.toExponential(1)} kg`, 10, 20);
-    ctx.fillStyle = '#ef4444';
-    ctx.fillText(`E = ${formatSci(energy)} J`, 10, 38);
+        const frac = Math.max(0, Math.min(1, bar.value / bar.max));
+        ctx.fillStyle = bar.color;
+        ctx.fillRect(barX, by, barW * frac, 16);
+      });
+
+      // Mass label
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(`m = ${mass >= 1 ? mass.toFixed(mass < 10 ? 1 : 0) : mass.toExponential(1)} kg`, 10, 20);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillText(`E = ${formatSci(energy)} J`, 10, 38);
+
+      animId = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(animId);
   }, [massExp, mass, energy, tntTons, hiroshimas, nycDays]);
 
   return {
