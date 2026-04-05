@@ -1,15 +1,15 @@
 ---
-// FunctionKeyBar.astro — Bottom F1-F9 function key bar
+// FunctionKeyBar.astro — Bottom number key bar (1-9)
 const stations = [
-  { id: 'missions',  fkey: 'F1', label: 'MISSIONS',  color: '#4ade80' },
-  { id: 'crew',      fkey: 'F2', label: 'CREW',       color: '#f59e0b' },
-  { id: 'vehicles',  fkey: 'F3', label: 'VEHICLES',   color: '#60a5fa' },
-  { id: 'live',      fkey: 'F4', label: 'LIVE',       color: '#a855f7' },
-  { id: 'physics',   fkey: 'F5', label: 'PHYSICS',    color: '#ef4444' },
-  { id: 'future',    fkey: 'F6', label: 'FUTURE',     color: '#14b8a6' },
-  { id: 'gallery',   fkey: 'F7', label: 'GALLERY',    color: '#ec4899' },
-  { id: 'timeline',  fkey: 'F8', label: 'TIMELINE',   color: '#eab308' },
-  { id: 'science',   fkey: 'F9', label: 'SCIENCE',    color: '#94a3b8' },
+  { id: 'missions',  fkey: '1', label: 'MISSIONS',  color: '#4ade80' },
+  { id: 'crew',      fkey: '2', label: 'CREW',       color: '#f59e0b' },
+  { id: 'vehicles',  fkey: '3', label: 'VEHICLES',   color: '#60a5fa' },
+  { id: 'live',      fkey: '4', label: 'LIVE',       color: '#a855f7' },
+  { id: 'physics',   fkey: '5', label: 'PHYSICS',    color: '#ef4444' },
+  { id: 'future',    fkey: '6', label: 'FUTURE',     color: '#14b8a6' },
+  { id: 'gallery',   fkey: '7', label: 'GALLERY',    color: '#ec4899' },
+  { id: 'timeline',  fkey: '8', label: 'TIMELINE',   color: '#eab308' },
+  { id: 'science',   fkey: '9', label: 'SCIENCE',    color: '#94a3b8' },
 ];
 ---
 
@@ -20,8 +20,8 @@ const stations = [
       class="flex-1 flex flex-col items-center justify-center py-2 gap-0.5 border-r border-hud-green/10 cursor-pointer transition-all duration-200 hover:bg-white/5 last:border-r-0"
       style={`color: ${s.color};`}
     >
-      <span class="text-[8px] tracking-widest opacity-50">{s.fkey}</span>
-      <span class="text-[9px] tracking-[2px] font-bold">{s.label}</span>
+      <span class="text-xs tracking-widest opacity-50">{s.fkey}</span>
+      <span class="text-xs tracking-[2px] font-bold">{s.label}</span>
     </button>
   ))}
 </footer>

@@ -24,6 +24,19 @@ const fKeyMap: Record<string, StationId> = {
   F9: 'science',
 };
 
+// Number keys 1–9 mapped to station IDs (Mac-friendly alternative)
+const numKeyMap: Record<string, StationId> = {
+  '1': 'missions',
+  '2': 'crew',
+  '3': 'vehicles',
+  '4': 'live',
+  '5': 'physics',
+  '6': 'future',
+  '7': 'gallery',
+  '8': 'timeline',
+  '9': 'science',
+};
+
 // These stations get a custom event instead of an HTML fetch
 const EVENT_STATIONS = new Set<StationId>(['live', 'gallery']);
 
@@ -159,6 +172,20 @@ export function initNavigation(): void {
       e.preventDefault();
       activateStation(fKeyMap[e.key]);
       return;
+    }
+
+    // Number keys 1–9 → activate station (only when not typing in an input/textarea)
+    if (e.key in numKeyMap && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const active = document.activeElement;
+      const isTyping =
+        active instanceof HTMLInputElement ||
+        active instanceof HTMLTextAreaElement ||
+        (active instanceof HTMLElement && active.isContentEditable);
+      if (!isTyping) {
+        e.preventDefault();
+        activateStation(numKeyMap[e.key]);
+        return;
+      }
     }
 
     // CMD+K / Ctrl+K → toggle command palette
