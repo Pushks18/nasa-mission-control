@@ -1,0 +1,239 @@
+/* ============================================================
+   hud.css — HUD visual effects for NASA Mission Control
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   CRT Scanlines overlay
+   ------------------------------------------------------------ */
+.scanlines {
+  position: relative;
+}
+
+.scanlines::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.18) 3px,
+    rgba(0, 0, 0, 0.18) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ------------------------------------------------------------
+   HUD corner bracket reticles
+   ------------------------------------------------------------ */
+.hud-brackets {
+  position: relative;
+}
+
+/* top-left corner */
+.hud-brackets::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-top: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* top-right corner */
+.hud-brackets::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* bottom-left corner */
+.hud-brackets .bracket-bl {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-bottom: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* bottom-right corner */
+.hud-brackets .bracket-br {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  border-bottom: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   Blueprint grid background
+   ------------------------------------------------------------ */
+.blueprint-grid {
+  background-color: #0a0e17;
+  background-image:
+    linear-gradient(rgba(96, 165, 250, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 165, 250, 0.04) 1px, transparent 1px),
+    linear-gradient(rgba(96, 165, 250, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 165, 250, 0.02) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+}
+
+/* ------------------------------------------------------------
+   Panel glow — uses --panel-color CSS variable
+   ------------------------------------------------------------ */
+.panel-glow {
+  --panel-color: 96, 165, 250; /* hud-blue RGB fallback */
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.panel-glow:hover {
+  box-shadow:
+    0 0 8px rgba(var(--panel-color), 0.3),
+    0 0 24px rgba(var(--panel-color), 0.12),
+    inset 0 0 12px rgba(var(--panel-color), 0.06);
+  border-color: rgba(var(--panel-color), 0.6);
+}
+
+/* ------------------------------------------------------------
+   Active panel — pulsing glow animation
+   ------------------------------------------------------------ */
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 6px  rgba(var(--panel-color), 0.35),
+      0 0 18px rgba(var(--panel-color), 0.15),
+      inset 0 0 8px rgba(var(--panel-color), 0.07);
+  }
+  50% {
+    box-shadow:
+      0 0 14px rgba(var(--panel-color), 0.6),
+      0 0 40px rgba(var(--panel-color), 0.28),
+      inset 0 0 18px rgba(var(--panel-color), 0.12);
+  }
+}
+
+.panel-active {
+  --panel-color: 96, 165, 250;
+  animation: glow-pulse 2.4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------
+   Blinking cursor block
+   ------------------------------------------------------------ */
+@keyframes cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.cursor-blink::after {
+  content: "█";
+  display: inline-block;
+  width: 0.6em;
+  overflow: hidden;
+  vertical-align: baseline;
+  animation: cursor-blink 1s step-end infinite;
+  color: currentColor;
+}
+
+/* ------------------------------------------------------------
+   Station content enter animation
+   ------------------------------------------------------------ */
+@keyframes station-enter-anim {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.station-enter {
+  animation: station-enter-anim 0.35s ease-out both;
+}
+
+/* ------------------------------------------------------------
+   Crew card hover
+   ------------------------------------------------------------ */
+.crew-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transform: rotate(0deg); /* normalize any inherited rotation */
+}
+
+.crew-card:hover {
+  transform: scale(1.03) rotate(0deg);
+  box-shadow: 0 0 20px rgba(96, 165, 250, 0.2);
+}
+
+/* ------------------------------------------------------------
+   Typing reveal animation
+   ------------------------------------------------------------ */
+@keyframes typing-reveal-anim {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+
+.typing-reveal {
+  animation: typing-reveal-anim 1.2s steps(40, end) both;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------
+   Reduced motion — disable all custom animations
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .scanlines::after,
+  .cursor-blink::after {
+    animation: none;
+  }
+
+  .panel-active {
+    animation: none;
+  }
+
+  .station-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .typing-reveal {
+    animation: none;
+    clip-path: none;
+  }
+
+  .crew-card {
+    transition: none;
+  }
+
+  .panel-glow {
+    transition: none;
+  }
+}
