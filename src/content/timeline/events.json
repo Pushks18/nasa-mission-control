@@ -1,0 +1,21 @@
+[
+  {"id":"sputnik-1","date":"1957-10-04","era":"Space Race","title":"Sputnik 1","description":"Soviet Union launches first artificial satellite.","significance":"Started the Space Race."},
+  {"id":"vostok-1","date":"1961-04-12","era":"Space Race","title":"Vostok 1","description":"Yuri Gagarin becomes first human in space.","significance":"First human spaceflight."},
+  {"id":"freedom-7","date":"1961-05-05","era":"Space Race","title":"Freedom 7","description":"Alan Shepard becomes first American in space.","significance":"Launched America's human spaceflight program."},
+  {"id":"friendship-7","date":"1962-02-20","era":"Space Race","title":"Friendship 7","description":"John Glenn orbits Earth three times.","significance":"First American in orbit."},
+  {"id":"gemini-4","date":"1965-06-03","era":"Space Race","title":"Gemini 4","description":"Ed White performs first American spacewalk.","significance":"First American EVA."},
+  {"id":"apollo-8","date":"1968-12-24","era":"Apollo Era","title":"Apollo 8","description":"First humans to orbit the Moon.","significance":"First journey to another world."},
+  {"id":"apollo-11","date":"1969-07-20","era":"Apollo Era","title":"Apollo 11","description":"First humans walk on the Moon.","significance":"Defining achievement of human exploration."},
+  {"id":"apollo-13","date":"1970-04-17","era":"Apollo Era","title":"Apollo 13","description":"Crew survives oxygen tank explosion.","significance":"NASA's finest hour."},
+  {"id":"apollo-17","date":"1972-12-14","era":"Apollo Era","title":"Apollo 17","description":"Last humans on the Moon (so far).","significance":"Last Apollo lunar mission."},
+  {"id":"sts-1","date":"1981-04-12","era":"Shuttle Era","title":"STS-1","description":"Space Shuttle Columbia's maiden flight.","significance":"First reusable spacecraft."},
+  {"id":"challenger","date":"1986-01-28","era":"Shuttle Era","title":"Challenger Disaster","description":"Shuttle breaks apart 73 seconds after launch.","significance":"Led to major NASA safety reforms."},
+  {"id":"hubble","date":"1990-04-24","era":"Shuttle Era","title":"Hubble Deployment","description":"Discovery deploys Hubble Space Telescope.","significance":"Revolutionized astronomy."},
+  {"id":"iss-assembly","date":"1998-11-20","era":"ISS Era","title":"ISS Assembly Begins","description":"First module Zarya launched.","significance":"Largest structure built in space."},
+  {"id":"iss-expedition-1","date":"2000-11-02","era":"ISS Era","title":"ISS Expedition 1","description":"First permanent crew arrives.","significance":"25+ years of continuous habitation."},
+  {"id":"columbia","date":"2003-02-01","era":"ISS Era","title":"Columbia Disaster","description":"Shuttle disintegrates during re-entry.","significance":"Accelerated Shuttle retirement."},
+  {"id":"curiosity","date":"2012-08-06","era":"ISS Era","title":"Curiosity Lands","description":"Mars rover lands via sky crane in Gale Crater.","significance":"Most capable Mars rover."},
+  {"id":"crew-dragon","date":"2020-05-30","era":"Artemis Era","title":"SpaceX Crew Dragon","description":"First commercial crew launch to ISS.","significance":"Dawn of commercial spaceflight."},
+  {"id":"jwst","date":"2021-12-25","era":"Artemis Era","title":"JWST Launch","description":"James Webb Space Telescope launches.","significance":"Most powerful space telescope."},
+  {"id":"artemis-1","date":"2022-11-16","era":"Artemis Era","title":"Artemis I","description":"SLS launches Orion on uncrewed lunar test flight.","significance":"First step to returning to the Moon."}
+]

@@ -1,0 +1,7 @@
+[
+  {"id":"artemis-i","mission":"Artemis I","status":"completed","date":"November 2022","description":"Uncrewed test flight of SLS and Orion around the Moon.","milestone":"Validated SLS and Orion for crewed flight"},
+  {"id":"artemis-ii","mission":"Artemis II","status":"upcoming","date":"2025 (targeted)","description":"First crewed Artemis flight. Four astronauts on a 10-day lunar flyby.","milestone":"First humans in lunar space since 1972"},
+  {"id":"artemis-iii","mission":"Artemis III","status":"planned","date":"2026 (targeted)","description":"First crewed lunar landing since Apollo 17.","milestone":"First woman and first person of color on the Moon"},
+  {"id":"artemis-iv","mission":"Artemis IV","status":"planned","date":"2028 (targeted)","description":"First mission to the Lunar Gateway.","milestone":"First crew at the Lunar Gateway station"},
+  {"id":"artemis-v-plus","mission":"Artemis V+","status":"planned","date":"2029+","description":"Sustained lunar operations with regular crew rotations.","milestone":"Sustained human presence on another world"}
+]
