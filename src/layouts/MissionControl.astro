@@ -13,6 +13,7 @@ import GalleryStation from '../components/stations/GalleryStation.tsx';
 import PhysicsLab from '../components/stations/PhysicsLab.tsx';
 import StatusBarLive from '../components/live/StatusBarLive.tsx';
 import TarsWidget from '../components/tars/TarsWidget.tsx';
+import BootSequence from '../components/shell/BootSequence.tsx';
 
 const leftPanels = [
   { id: 'missions', label: 'MISSIONS',  fkey: '1', color: '#4ade80', line1: 'Mercury → Artemis', line2: '92 missions archived' },
@@ -46,6 +47,9 @@ const rightPanels = [
 </head>
 
 <body class="scanlines font-mono bg-hud-bg text-gray-200 h-screen flex flex-col overflow-hidden">
+
+  <!-- Cinematic boot sequence overlay (plays once per session) -->
+  <BootSequence client:load />
 
   <!-- Animated starfield React island -->
   <Starfield client:load />
