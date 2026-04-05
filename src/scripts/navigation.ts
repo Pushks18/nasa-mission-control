@@ -1,0 +1,164 @@
+// navigation.ts — Station switching logic for NASA Mission Control
+
+export type StationId =
+  | 'missions'
+  | 'crew'
+  | 'vehicles'
+  | 'live'
+  | 'physics'
+  | 'future'
+  | 'gallery'
+  | 'timeline'
+  | 'science';
+
+// F1–F9 mapped to station IDs
+const fKeyMap: Record<string, StationId> = {
+  F1: 'missions',
+  F2: 'crew',
+  F3: 'vehicles',
+  F4: 'live',
+  F5: 'physics',
+  F6: 'future',
+  F7: 'gallery',
+  F8: 'timeline',
+  F9: 'science',
+};
+
+// These stations get a custom event instead of an HTML fetch
+const EVENT_STATIONS = new Set<StationId>(['live', 'gallery']);
+
+// Response cache — keyed by station id
+const cache = new Map<StationId, string>();
+
+let currentStation: StationId | null = null;
+
+// ─── DOM helpers ─────────────────────────────────────────────────────────────
+
+function getWelcome(): HTMLElement | null {
+  return document.getElementById('welcome-content');
+}
+
+function getStationContent(): HTMLElement | null {
+  return document.getElementById('station-content');
+}
+
+function getPanelButtons(id: StationId): NodeListOf<Element> {
+  return document.querySelectorAll(`[data-station="${id}"]`);
+}
+
+function getAllPanelButtons(): NodeListOf<Element> {
+  return document.querySelectorAll('[data-station]');
+}
+
+// ─── Core actions ─────────────────────────────────────────────────────────────
+
+export function deactivateStation(): void {
+  // Remove active class from all panel buttons
+  getAllPanelButtons().forEach((btn) => btn.classList.remove('panel-active'));
+
+  // Show welcome, hide station content
+  const welcome = getWelcome();
+  const content = getStationContent();
+  if (welcome) welcome.classList.remove('hidden');
+  if (content) {
+    content.classList.add('hidden');
+    content.innerHTML = '';
+  }
+
+  currentStation = null;
+}
+
+export async function activateStation(id: StationId): Promise<void> {
+  // If same station is clicked again, deactivate (toggle off)
+  if (currentStation === id) {
+    deactivateStation();
+    return;
+  }
+
+  currentStation = id;
+
+  // Update panel-active class on all matching [data-station] buttons
+  getAllPanelButtons().forEach((btn) => btn.classList.remove('panel-active'));
+  getPanelButtons(id).forEach((btn) => btn.classList.add('panel-active'));
+
+  // Hide welcome, show station content with loading text
+  const welcome = getWelcome();
+  const content = getStationContent();
+  if (welcome) welcome.classList.add('hidden');
+  if (content) {
+    content.classList.remove('hidden');
+    content.innerHTML = `
+      <div class="flex items-center justify-center h-full text-hud-green text-xs tracking-[3px] opacity-60 animate-pulse">
+        LOADING STATION DATA…
+      </div>
+    `;
+  }
+
+  // For live/gallery stations, dispatch a custom event instead of fetching
+  if (EVENT_STATIONS.has(id)) {
+    window.dispatchEvent(new CustomEvent('station-change', { detail: { id } }));
+    // Content will be handled by the station component listening for this event
+    return;
+  }
+
+  // Serve from cache if available
+  if (cache.has(id)) {
+    if (content) content.innerHTML = cache.get(id)!;
+    return;
+  }
+
+  // Fetch station HTML
+  try {
+    const res = await fetch(`/stations/${id}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const html = await res.text();
+    cache.set(id, html);
+    // Only inject if this station is still active (user didn't switch away)
+    if (currentStation === id && content) {
+      content.innerHTML = html;
+    }
+  } catch (err) {
+    if (currentStation === id && content) {
+      content.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-full gap-3 text-hud-red opacity-70">
+          <div class="text-xs tracking-[3px]">STATION UNAVAILABLE</div>
+          <div class="text-[10px] tracking-wider opacity-60">${String(err)}</div>
+        </div>
+      `;
+    }
+  }
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+
+export function initNavigation(): void {
+  // Click handlers on all [data-station] elements
+  document.querySelectorAll<HTMLElement>('[data-station]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.station as StationId;
+      if (id) activateStation(id);
+    });
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e: KeyboardEvent) => {
+    // F1–F9 → activate station
+    if (e.key in fKeyMap) {
+      e.preventDefault();
+      activateStation(fKeyMap[e.key]);
+      return;
+    }
+
+    // CMD+K / Ctrl+K → toggle command palette
+    if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent('toggle-command-palette'));
+      return;
+    }
+
+    // Escape → deactivate current station
+    if (e.key === 'Escape') {
+      deactivateStation();
+    }
+  });
+}

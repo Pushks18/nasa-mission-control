@@ -7,6 +7,7 @@ import InstrumentPanel from '../components/shell/InstrumentPanel.astro';
 import FunctionKeyBar from '../components/shell/FunctionKeyBar.astro';
 import Viewport from '../components/shell/Viewport.astro';
 import Starfield from '../components/shell/Starfield.tsx';
+import CommandPalette from '../components/navigation/CommandPalette.tsx';
 
 const leftPanels = [
   { id: 'missions', label: 'MISSIONS',  fkey: 'F1', color: '#4ade80', line1: 'Mercury → Artemis', line2: '92 missions archived' },
@@ -50,6 +51,9 @@ const rightPanels = [
 
   <!-- Main UI wrapper (above starfield) -->
   <div class="relative z-10 flex flex-col h-full">
+
+    <!-- Command Palette React island (CMD+K) -->
+    <CommandPalette client:load />
 
     <!-- Top status bar -->
     <StatusBar />
@@ -99,4 +103,9 @@ const rightPanels = [
   <slot />
 
 </body>
+
+<script>
+  import { initNavigation } from '../scripts/navigation';
+  initNavigation();
+</script>
 </html>
