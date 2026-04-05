@@ -1,0 +1,49 @@
+---
+// InstrumentPanel.astro — Reusable side panel button
+interface Props {
+  id: string;
+  label: string;
+  fkey: string;
+  color: string;
+  line1: string;
+  line2: string;
+}
+
+const { id, label, fkey, color, line1, line2 } = Astro.props;
+
+// Convert hex color to RGB components for CSS variable
+function hexToRgb(hex: string): string {
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
+const rgb = hexToRgb(color);
+---
+
+<button
+  data-station={id}
+  class="panel-glow w-full text-left p-3 border rounded-sm bg-black/40 cursor-pointer transition-all duration-200"
+  style={`
+    --panel-color: ${rgb};
+    border-color: ${color}33;
+    color: ${color};
+  `}
+>
+  <!-- Function key + label -->
+  <div class="flex items-center justify-between mb-2">
+    <span class="text-[10px] tracking-[2px] opacity-60">{fkey}</span>
+    <span class="text-[10px] tracking-[2px] font-bold">{label}</span>
+  </div>
+
+  <!-- Divider -->
+  <div class="border-t mb-2 opacity-20" style={`border-color: ${color};`}></div>
+
+  <!-- Preview lines -->
+  <div class="text-[9px] tracking-wider opacity-70 leading-relaxed">
+    <div>{line1}</div>
+    <div class="opacity-60">{line2}</div>
+  </div>
+</button>

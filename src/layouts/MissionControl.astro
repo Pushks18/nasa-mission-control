@@ -1,0 +1,101 @@
+---
+// MissionControl.astro — Main shell layout
+import '../styles/global.css';
+import '../styles/hud.css';
+import StatusBar from '../components/shell/StatusBar.astro';
+import InstrumentPanel from '../components/shell/InstrumentPanel.astro';
+import FunctionKeyBar from '../components/shell/FunctionKeyBar.astro';
+import Viewport from '../components/shell/Viewport.astro';
+
+const leftPanels = [
+  { id: 'missions', label: 'MISSIONS',  fkey: 'F1', color: '#4ade80', line1: 'Mercury → Artemis', line2: '92 missions archived' },
+  { id: 'crew',     label: 'CREW',      fkey: 'F2', color: '#f59e0b', line1: '360+ astronauts',   line2: 'Profiles & missions'  },
+  { id: 'vehicles', label: 'VEHICLES',  fkey: 'F3', color: '#60a5fa', line1: 'Saturn V, Shuttle', line2: 'Blueprints & specs'   },
+  { id: 'live',     label: 'LIVE DATA', fkey: 'F4', color: '#a855f7', line1: 'ISS Tracker',       line2: 'Launch schedule'      },
+];
+
+const rightPanels = [
+  { id: 'physics',  label: 'PHYSICS',  fkey: 'F5', color: '#ef4444', line1: 'E=mc² & beyond', line2: 'Equations & visuals' },
+  { id: 'future',   label: 'FUTURE',   fkey: 'F6', color: '#14b8a6', line1: 'Artemis, Mars',  line2: 'What\'s next'        },
+  { id: 'gallery',  label: 'GALLERY',  fkey: 'F7', color: '#ec4899', line1: 'Hubble, JWST',   line2: 'Space art & photos'  },
+  { id: 'timeline', label: 'TIMELINE', fkey: 'F8', color: '#eab308', line1: '1957 → 2026',    line2: 'Space history'       },
+];
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="NASA Mission Control — Interactive space exploration interface" />
+  <title>NASA Mission Control</title>
+</head>
+
+<body class="scanlines font-mono bg-hud-bg text-gray-200 h-screen flex flex-col overflow-hidden">
+
+  <!-- Fixed starfield container (populated by canvas script in Task 4) -->
+  <div id="starfield-container" class="fixed inset-0 z-0 pointer-events-none"></div>
+
+  <!-- Fixed nebula gradient overlays -->
+  <div
+    class="fixed inset-0 pointer-events-none z-0"
+    style="
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 30%, rgba(96, 165, 250, 0.04) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 80% 70%, rgba(168, 85, 247, 0.04) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 50% 10%, rgba(74, 222, 128, 0.03) 0%, transparent 60%);
+    "
+  ></div>
+
+  <!-- Main UI wrapper (above starfield) -->
+  <div class="relative z-10 flex flex-col h-full">
+
+    <!-- Top status bar -->
+    <StatusBar />
+
+    <!-- Central 3-column grid -->
+    <div class="grid flex-1 overflow-hidden" style="grid-template-columns: 200px 1fr 200px;">
+
+      <!-- Left instrument panels -->
+      <aside class="flex flex-col gap-2 p-2 border-r border-hud-green/20 bg-black/40 overflow-y-auto">
+        {leftPanels.map((p) => (
+          <InstrumentPanel
+            id={p.id}
+            label={p.label}
+            fkey={p.fkey}
+            color={p.color}
+            line1={p.line1}
+            line2={p.line2}
+          />
+        ))}
+      </aside>
+
+      <!-- Center viewport -->
+      <Viewport />
+
+      <!-- Right instrument panels -->
+      <aside class="flex flex-col gap-2 p-2 border-l border-hud-green/20 bg-black/40 overflow-y-auto">
+        {rightPanels.map((p) => (
+          <InstrumentPanel
+            id={p.id}
+            label={p.label}
+            fkey={p.fkey}
+            color={p.color}
+            line1={p.line1}
+            line2={p.line2}
+          />
+        ))}
+      </aside>
+
+    </div>
+
+    <!-- Bottom function key bar -->
+    <FunctionKeyBar />
+
+  </div>
+
+  <!-- Slot for additional page content (scripts, modals, etc.) -->
+  <slot />
+
+</body>
+</html>

@@ -1,0 +1,60 @@
+---
+// Viewport.astro — Central content area with HUD brackets
+---
+
+<main
+  id="viewport"
+  class="hud-brackets relative flex-1 flex flex-col overflow-hidden text-hud-blue blueprint-grid"
+>
+  <!-- HUD corner bracket reticles (bottom corners via child divs) -->
+  <div class="bracket-bl"></div>
+  <div class="bracket-br"></div>
+
+  <!-- Top-left label -->
+  <div class="absolute top-2 left-5 text-[9px] tracking-[3px] text-hud-blue opacity-50 z-10 pointer-events-none">
+    MAIN VIEWPORT
+  </div>
+
+  <!-- Top-right REC indicator -->
+  <div class="absolute top-2 right-5 text-[9px] tracking-[2px] text-hud-red opacity-70 z-10 pointer-events-none flex items-center gap-1">
+    <span class="animate-pulse">●</span> REC
+  </div>
+
+  <!-- Welcome content (default state) -->
+  <div id="welcome-content" class="flex flex-col items-center justify-center flex-1 gap-6 px-8">
+    <!-- Star icon -->
+    <div class="text-hud-amber opacity-40 text-6xl select-none">✦</div>
+
+    <!-- Main heading -->
+    <div class="text-center">
+      <h1 class="text-hud-amber font-bold tracking-[6px] text-xl mb-2">
+        WELCOME, COMMANDER
+      </h1>
+      <p class="text-hud-blue text-xs tracking-[3px] opacity-70">
+        Select a station or press ⌘K
+      </p>
+    </div>
+
+    <!-- NASA quote -->
+    <div class="max-w-md text-center border border-hud-blue/20 rounded-sm p-4 bg-black/30">
+      <p class="text-hud-gray text-[11px] tracking-wider leading-relaxed italic opacity-80">
+        "The exploration of space will go ahead, whether we join in it or not,
+        and it is one of the great adventures of all time."
+      </p>
+      <p class="text-hud-blue text-[9px] tracking-[3px] mt-3 opacity-50">
+        — JOHN F. KENNEDY, 1962
+      </p>
+    </div>
+
+    <!-- Coordinate readout decoration -->
+    <div class="flex gap-8 text-[9px] tracking-[2px] opacity-30 text-hud-green">
+      <span>LAT: 28.5728° N</span>
+      <span>LON: 80.6490° W</span>
+      <span>ALT: 0 KM</span>
+    </div>
+  </div>
+
+  <!-- Station content (hidden until a station is loaded) -->
+  <div id="station-content" class="hidden flex-1 overflow-auto p-6">
+  </div>
+</main>
