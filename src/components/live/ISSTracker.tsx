@@ -33,7 +33,6 @@ export default function ISSTracker() {
 
     async function initMap() {
       const L = (await import('leaflet')).default;
-      await import('leaflet/dist/leaflet.css');
 
       if (destroyed || !mapRef.current) return;
 
@@ -71,6 +70,9 @@ export default function ISSTracker() {
         });
 
         markerRef.current = L.marker([0, 0], { icon: glowIcon }).addTo(map);
+
+        // Force Leaflet to recalculate size after DOM is fully rendered
+        setTimeout(() => { map.invalidateSize(); }, 100);
       }
 
       // Fetch initial position
@@ -146,7 +148,7 @@ export default function ISSTracker() {
       </div>
 
       {/* Map */}
-      <div ref={mapRef} className="flex-1 min-h-0" style={{ minHeight: '180px' }} />
+      <div ref={mapRef} className="flex-1 min-h-0" style={{ width: '100%', minHeight: '180px', height: '300px' }} />
     </div>
   );
 }
