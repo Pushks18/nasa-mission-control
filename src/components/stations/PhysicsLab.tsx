@@ -1,0 +1,967 @@
+// PhysicsLab.tsx — Interactive Physics Lab with 5 simulators (React island)
+import { useState, useRef, useEffect, type ReactNode } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { OrbitControls, Sphere, Line, Sparkles } from '@react-three/drei';
+import katex from 'katex';
+import * as THREE from 'three';
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+type SimId = 'orbital' | 'rocket' | 'blackhole' | 'transfer' | 'emc2';
+
+interface SliderProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+  onChange: (v: number) => void;
+}
+
+interface ReadoutProps {
+  label: string;
+  value: string;
+  unit?: string;
+}
+
+// ─── Shared UI ────────────────────────────────────────────────────────────────
+
+function Slider({ label, value, min, max, step, unit, onChange }: SliderProps) {
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+        <span style={{ color: '#9ca3af' }}>{label}</span>
+        <span style={{ color: '#f87171', fontWeight: 'bold' }}>
+          {value.toFixed(step < 1 ? (step < 0.01 ? 3 : 1) : 0)} {unit}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        style={{ width: '100%', accentColor: '#ef4444' }}
+      />
+    </div>
+  );
+}
+
+function Readout({ label, value, unit }: ReadoutProps) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px solid rgba(239,68,68,0.1)', fontSize: 12 }}>
+      <span style={{ color: '#6b7280' }}>{label}</span>
+      <span style={{ color: '#fca5a5' }}>{value} {unit || ''}</span>
+    </div>
+  );
+}
+
+function EquationRef({ latex, description }: { latex: string; description: string }) {
+  const html = katex.renderToString(latex, { throwOnError: false, displayMode: true });
+  return (
+    <div style={{ borderTop: '1px solid rgba(239,68,68,0.2)', paddingTop: 12, marginTop: 16 }}>
+      <div dangerouslySetInnerHTML={{ __html: html }} />
+      <p style={{ color: '#6b7280', fontSize: 10, textAlign: 'center', marginTop: 4 }}>{description}</p>
+    </div>
+  );
+}
+
+// ─── Canvas wrapper with error boundary ────────────────────────────────────────
+
+function Scene3D({ children }: { children: ReactNode }) {
+  return (
+    <div style={{ height: 300, background: '#050810', borderRadius: 6, overflow: 'hidden', border: '1px solid rgba(239,68,68,0.15)' }}>
+      <Canvas frameloop="demand" camera={{ position: [0, 2, 5], fov: 50 }} gl={{ antialias: true }}>
+        <ambientLight intensity={0.3} />
+        <pointLight position={[10, 10, 10]} intensity={0.8} />
+        {children}
+        <OrbitControls autoRotate autoRotateSpeed={0.5} enableZoom enablePan={false} />
+      </Canvas>
+    </div>
+  );
+}
+
+// ─── Simulator 1: Orbital Mechanics ──────────────────────────────────────────
+
+function OrbitalControls() {
+  const [altitude, setAltitude] = useState(420);
+  const [planetMass, setPlanetMass] = useState(1.0);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const G = 6.674e-11;
+  const earthMass = 5.972e24;
+  const earthRadius = 6371;
+  const M = planetMass * earthMass;
+  const r = (earthRadius + altitude) * 1000;
+  const period = 2 * Math.PI * Math.sqrt(r ** 3 / (G * M));
+  const velocity = Math.sqrt(G * M / r) / 1000;
+
+  // 2D canvas
+  useEffect(() => {
+    const cvs = canvasRef.current;
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    if (!ctx) return;
+    const W = cvs.width;
+    const H = cvs.height;
+    const cx = W / 2;
+    const cy = H / 2;
+
+    let animId: number;
+    let angle = 0;
+
+    const draw = () => {
+      ctx.fillStyle = '#050810';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(239,68,68,0.06)';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i < W; i += 30) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
+      for (let i = 0; i < H; i += 30) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+
+      const scale = Math.min(W, H) / (2 * (earthRadius + 42000));
+      const planetR = earthRadius * scale;
+      const orbitR = (earthRadius + altitude) * scale;
+
+      // Planet
+      const grad = ctx.createRadialGradient(cx, cy, planetR * 0.2, cx, cy, planetR);
+      grad.addColorStop(0, '#2dd4bf');
+      grad.addColorStop(1, '#1e3a5f');
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(planetR, 8), 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Orbit
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(orbitR, 12), 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(239,68,68,0.4)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Satellite
+      const sx = cx + Math.cos(angle) * orbitR;
+      const sy = cy + Math.sin(angle) * orbitR;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Labels
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '10px monospace';
+      ctx.fillText(`Alt: ${altitude} km`, 8, 16);
+      ctx.fillText(`v = ${velocity.toFixed(2)} km/s`, 8, 30);
+
+      angle += 0.02 * (90 / Math.max(period / 60, 1));
+      animId = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(animId);
+  }, [altitude, planetMass, velocity, period]);
+
+  return {
+    controls: (
+      <>
+        <Slider label="Orbital Altitude" value={altitude} min={200} max={40000} step={10} unit="km" onChange={setAltitude} />
+        <Slider label="Planet Mass" value={planetMass} min={0.1} max={10} step={0.1} unit="M⊕" onChange={setPlanetMass} />
+        <div style={{ marginTop: 12 }}>
+          <Readout label="Orbital Period" value={period < 3600 ? `${(period / 60).toFixed(1)} min` : `${(period / 3600).toFixed(2)} hrs`} />
+          <Readout label="Orbital Velocity" value={velocity.toFixed(2)} unit="km/s" />
+          <Readout label="Orbit Radius" value={((earthRadius + altitude)).toFixed(0)} unit="km" />
+        </div>
+      </>
+    ),
+    canvas: <canvas ref={canvasRef} width={500} height={300} style={{ width: '100%', height: '100%', borderRadius: 6, border: '1px solid rgba(239,68,68,0.15)' }} />,
+    scene: (
+      <Scene3D>
+        <OrbitalScene3D altitude={altitude} planetMass={planetMass} />
+      </Scene3D>
+    ),
+    equation: <EquationRef latex="T^2 = \\frac{4\\pi^2}{GM} a^3" description="Kepler's Third Law — Orbital period squared is proportional to semi-major axis cubed" />,
+  };
+}
+
+function OrbitalScene3D({ altitude, planetMass }: { altitude: number; planetMass: number }) {
+  const satRef = useRef<THREE.Mesh>(null);
+  const { invalidate } = useThree();
+  const earthRadius = 6371;
+  const scale = 1 / earthRadius;
+  const orbitR = (earthRadius + altitude) * scale;
+  const angleRef = useRef(0);
+
+  useEffect(() => { invalidate(); }, [altitude, planetMass, invalidate]);
+
+  useFrame((_, delta) => {
+    angleRef.current += delta * 0.5;
+    if (satRef.current) {
+      satRef.current.position.x = Math.cos(angleRef.current) * orbitR;
+      satRef.current.position.z = Math.sin(angleRef.current) * orbitR;
+    }
+    invalidate();
+  });
+
+  // Orbit ring points
+  const points: [number, number, number][] = [];
+  for (let i = 0; i <= 64; i++) {
+    const a = (i / 64) * Math.PI * 2;
+    points.push([Math.cos(a) * orbitR, 0, Math.sin(a) * orbitR]);
+  }
+
+  return (
+    <>
+      <Sphere args={[1, 32, 32]}>
+        <meshStandardMaterial color="#1e6091" roughness={0.8} />
+      </Sphere>
+      <Line points={points} color="#ef4444" lineWidth={1} transparent opacity={0.4} />
+      <mesh ref={satRef} position={[orbitR, 0, 0]}>
+        <sphereGeometry args={[0.06, 16, 16]} />
+        <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={2} />
+      </mesh>
+    </>
+  );
+}
+
+// ─── Simulator 2: Rocket Equation ────────────────────────────────────────────
+
+function RocketControls() {
+  const [exhaustVelocity, setExhaustVelocity] = useState(4.4);
+  const [propellantFraction, setPropellantFraction] = useState(85);
+  const [totalMass, setTotalMass] = useState(2970);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const m0 = totalMass;
+  const mf = totalMass * (1 - propellantFraction / 100);
+  const deltaV = exhaustVelocity * Math.log(m0 / mf);
+
+  const milestones = [
+    { name: 'LEO', dv: 9.4 },
+    { name: 'Moon', dv: 15.9 },
+    { name: 'Mars', dv: 20 },
+    { name: 'Solar Escape', dv: 42 },
+  ];
+  const canReach = milestones.filter((m) => deltaV >= m.dv).map((m) => m.name);
+
+  useEffect(() => {
+    const cvs = canvasRef.current;
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    if (!ctx) return;
+    const W = cvs.width;
+    const H = cvs.height;
+
+    ctx.fillStyle = '#050810';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(239,68,68,0.06)';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < W; i += 30) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
+    for (let i = 0; i < H; i += 30) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+
+    // Rocket body
+    const rx = 80;
+    const rw = 40;
+    const rh = 160;
+    const ry = H / 2 - rh / 2;
+
+    // Body
+    ctx.fillStyle = '#374151';
+    ctx.fillRect(rx, ry + 30, rw, rh - 30);
+    // Nose cone
+    ctx.beginPath();
+    ctx.moveTo(rx, ry + 30);
+    ctx.lineTo(rx + rw / 2, ry);
+    ctx.lineTo(rx + rw, ry + 30);
+    ctx.closePath();
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+
+    // Propellant section
+    const propH = (rh - 30) * (propellantFraction / 100);
+    ctx.fillStyle = 'rgba(249,115,22,0.6)';
+    ctx.fillRect(rx + 2, ry + 30 + (rh - 30 - propH), rw - 4, propH);
+
+    // Labels
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '10px monospace';
+    ctx.fillText('PROPELLANT', rx - 10, ry + rh + 20);
+    ctx.fillText(`${propellantFraction}%`, rx + 10, ry + rh + 34);
+
+    // Delta-v bar
+    const barX = 180;
+    const barW = W - 200;
+    const barY = H / 2 - 10;
+    const barH = 20;
+    const maxDv = 50;
+
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(barX, barY, barW, barH);
+
+    const fillW = Math.min(deltaV / maxDv, 1) * barW;
+    const barGrad = ctx.createLinearGradient(barX, 0, barX + fillW, 0);
+    barGrad.addColorStop(0, '#ef4444');
+    barGrad.addColorStop(1, '#f97316');
+    ctx.fillStyle = barGrad;
+    ctx.fillRect(barX, barY, fillW, barH);
+
+    // Milestone markers
+    ctx.font = '9px monospace';
+    milestones.forEach((m) => {
+      const mx = barX + (m.dv / maxDv) * barW;
+      ctx.strokeStyle = deltaV >= m.dv ? '#4ade80' : '#6b7280';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(mx, barY - 5);
+      ctx.lineTo(mx, barY + barH + 5);
+      ctx.stroke();
+      ctx.fillStyle = deltaV >= m.dv ? '#4ade80' : '#6b7280';
+      ctx.fillText(m.name, mx - 10, barY - 10);
+    });
+
+    // Delta-v label
+    ctx.fillStyle = '#ef4444';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(`Δv = ${deltaV.toFixed(1)} km/s`, barX, barY - 25);
+  }, [exhaustVelocity, propellantFraction, totalMass, deltaV]);
+
+  return {
+    controls: (
+      <>
+        <Slider label="Exhaust Velocity" value={exhaustVelocity} min={1} max={50} step={0.1} unit="km/s" onChange={setExhaustVelocity} />
+        <Slider label="Propellant Fraction" value={propellantFraction} min={50} max={99} step={1} unit="%" onChange={setPropellantFraction} />
+        <Slider label="Total Mass" value={totalMass} min={10} max={10000} step={10} unit="tons" onChange={setTotalMass} />
+        <div style={{ marginTop: 12 }}>
+          <Readout label="Delta-v" value={deltaV.toFixed(1)} unit="km/s" />
+          <Readout label="Dry Mass" value={mf.toFixed(0)} unit="tons" />
+          <Readout label="Can Reach" value={canReach.length > 0 ? canReach.join(', ') : 'Sub-orbital'} />
+        </div>
+      </>
+    ),
+    canvas: <canvas ref={canvasRef} width={500} height={300} style={{ width: '100%', height: '100%', borderRadius: 6, border: '1px solid rgba(239,68,68,0.15)' }} />,
+    scene: (
+      <Scene3D>
+        <RocketScene3D propellantFraction={propellantFraction} />
+      </Scene3D>
+    ),
+    equation: <EquationRef latex="\\Delta v = v_e \\ln\\frac{m_0}{m_f}" description="Tsiolkovsky Rocket Equation — The fundamental equation of rocket propulsion" />,
+  };
+}
+
+function RocketScene3D({ propellantFraction }: { propellantFraction: number }) {
+  const { invalidate } = useThree();
+  const groupRef = useRef<THREE.Group>(null);
+
+  useEffect(() => { invalidate(); }, [propellantFraction, invalidate]);
+
+  useFrame((_, delta) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.y += delta * 0.3;
+    }
+    invalidate();
+  });
+
+  return (
+    <group ref={groupRef}>
+      {/* Rocket body */}
+      <mesh position={[0, 0.5, 0]}>
+        <cylinderGeometry args={[0.3, 0.3, 2, 16]} />
+        <meshStandardMaterial color="#374151" roughness={0.5} />
+      </mesh>
+      {/* Nose cone */}
+      <mesh position={[0, 1.8, 0]}>
+        <coneGeometry args={[0.3, 0.6, 16]} />
+        <meshStandardMaterial color="#ef4444" />
+      </mesh>
+      {/* Propellant section */}
+      <mesh position={[0, -0.5 + (propellantFraction / 100) * 1, 0]}>
+        <cylinderGeometry args={[0.25, 0.25, (propellantFraction / 100) * 2, 16]} />
+        <meshStandardMaterial color="#f97316" transparent opacity={0.6} />
+      </mesh>
+      {/* Exhaust */}
+      <Sparkles count={40} scale={[0.6, 1.5, 0.6]} position={[0, -1, 0]} size={2} speed={2} color="#ff6600" />
+    </group>
+  );
+}
+
+// ─── Simulator 3: Black Hole ─────────────────────────────────────────────────
+
+function BlackHoleControls() {
+  const [mass, setMass] = useState(10);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const solarMass = 1.989e30;
+  const c = 3e8;
+  const G = 6.674e-11;
+  const M = mass * solarMass;
+  const rs = (2 * G * M) / (c * c) / 1000;
+  const photonSphere = 1.5 * rs;
+
+  useEffect(() => {
+    const cvs = canvasRef.current;
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    if (!ctx) return;
+    const W = cvs.width;
+    const H = cvs.height;
+    const cx = W / 2;
+    const cy = H / 2;
+
+    ctx.fillStyle = '#020408';
+    ctx.fillRect(0, 0, W, H);
+
+    // Background stars
+    const rng = (seed: number) => {
+      let s = seed;
+      return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+    };
+    const rand = rng(42);
+    for (let i = 0; i < 200; i++) {
+      const sx = rand() * W;
+      const sy = rand() * H;
+      const dist = Math.sqrt((sx - cx) ** 2 + (sy - cy) ** 2);
+      const bhR = Math.min(mass * 1.5, 80);
+      if (dist > bhR + 20) {
+        // Gravitational lensing — shift stars near the hole
+        const shift = dist < bhR + 80 ? (bhR + 80 - dist) * 0.3 : 0;
+        const angle = Math.atan2(sy - cy, sx - cx);
+        const nsx = sx + Math.cos(angle + Math.PI / 2) * shift;
+        const nsy = sy + Math.sin(angle + Math.PI / 2) * shift;
+        const brightness = Math.max(0.2, 1 - shift / 30);
+        ctx.fillStyle = `rgba(255,255,255,${brightness * (0.3 + rand() * 0.7)})`;
+        ctx.fillRect(nsx, nsy, 1.5, 1.5);
+      }
+    }
+
+    const baseR = Math.min(mass * 1.5, 80);
+
+    // Warped grid lines
+    ctx.strokeStyle = 'rgba(239,68,68,0.08)';
+    ctx.lineWidth = 0.5;
+    for (let ring = 3; ring <= 8; ring++) {
+      const r = ring * 25;
+      ctx.beginPath();
+      for (let a = 0; a <= 360; a += 2) {
+        const rad = (a * Math.PI) / 180;
+        const warp = Math.max(0, 1 - baseR / r * 0.5);
+        const wr = r * warp;
+        const px = cx + Math.cos(rad) * wr;
+        const py = cy + Math.sin(rad) * wr;
+        if (a === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Photon sphere
+    const psR = baseR * 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, psR, 0, Math.PI * 2);
+    ctx.setLineDash([4, 6]);
+    ctx.strokeStyle = 'rgba(251,191,36,0.4)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Event horizon
+    const ehGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, baseR);
+    ehGrad.addColorStop(0, '#000000');
+    ehGrad.addColorStop(0.9, '#000000');
+    ehGrad.addColorStop(1, 'rgba(30,0,50,0.8)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
+    ctx.fillStyle = ehGrad;
+    ctx.fill();
+
+    // Labels
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '10px monospace';
+    ctx.fillText(`Event Horizon: ${rs.toFixed(1)} km`, 8, 16);
+    ctx.fillText(`Photon Sphere: ${photonSphere.toFixed(1)} km`, 8, 30);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText('photon sphere', cx + psR + 5, cy - 5);
+  }, [mass, rs, photonSphere]);
+
+  return {
+    controls: (
+      <>
+        <Slider label="Black Hole Mass" value={mass} min={1} max={100} step={1} unit="M☉" onChange={setMass} />
+        <div style={{ marginTop: 12 }}>
+          <Readout label="Schwarzschild Radius" value={rs.toFixed(1)} unit="km" />
+          <Readout label="Photon Sphere" value={photonSphere.toFixed(1)} unit="km" />
+          <Readout label="Mass Comparison" value={`${mass}x our Sun`} />
+        </div>
+      </>
+    ),
+    canvas: <canvas ref={canvasRef} width={500} height={300} style={{ width: '100%', height: '100%', borderRadius: 6, border: '1px solid rgba(239,68,68,0.15)' }} />,
+    scene: (
+      <Scene3D>
+        <BlackHoleScene3D mass={mass} />
+      </Scene3D>
+    ),
+    equation: <EquationRef latex="r_s = \\frac{2GM}{c^2}" description="Schwarzschild Radius — The boundary of a non-rotating black hole" />,
+  };
+}
+
+function BlackHoleScene3D({ mass }: { mass: number }) {
+  const { invalidate } = useThree();
+  const diskRef = useRef<THREE.Mesh>(null);
+
+  useEffect(() => { invalidate(); }, [mass, invalidate]);
+
+  useFrame((_, delta) => {
+    if (diskRef.current) {
+      diskRef.current.rotation.z += delta * 0.2;
+    }
+    invalidate();
+  });
+
+  const bhScale = 0.3 + mass * 0.015;
+
+  return (
+    <>
+      {/* Event horizon */}
+      <Sphere args={[bhScale, 32, 32]}>
+        <meshBasicMaterial color="black" />
+      </Sphere>
+      {/* Accretion disk */}
+      <mesh ref={diskRef} rotation={[Math.PI / 3, 0, 0]}>
+        <ringGeometry args={[bhScale * 1.4, bhScale * 3, 64]} />
+        <meshBasicMaterial color="#ff6b2b" transparent opacity={0.6} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Outer glow ring */}
+      <mesh rotation={[Math.PI / 3, 0, 0]}>
+        <ringGeometry args={[bhScale * 3, bhScale * 3.5, 64]} />
+        <meshBasicMaterial color="#fbbf24" transparent opacity={0.15} side={THREE.DoubleSide} />
+      </mesh>
+      <Sparkles count={60} scale={[bhScale * 6, bhScale * 2, bhScale * 6]} size={1.5} speed={0.5} color="#ff8844" />
+    </>
+  );
+}
+
+// ─── Simulator 4: Hohmann Transfer ──────────────────────────────────────────
+
+function TransferControls() {
+  const [departOrbit, setDepartOrbit] = useState(400);
+  const [destOrbit, setDestOrbit] = useState(35786);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const mu = 3.986e14;
+  const earthRadius = 6371;
+  const r1 = (earthRadius + departOrbit) * 1000;
+  const r2 = (earthRadius + destOrbit) * 1000;
+  const dv1 = Math.sqrt(mu / r1) * (Math.sqrt((2 * r2) / (r1 + r2)) - 1) / 1000;
+  const dv2 = Math.sqrt(mu / r2) * (1 - Math.sqrt((2 * r1) / (r1 + r2))) / 1000;
+  const totalDv = dv1 + dv2;
+  const transferTime = Math.PI * Math.sqrt((r1 + r2) ** 3 / (8 * mu)) / 3600;
+
+  useEffect(() => {
+    const cvs = canvasRef.current;
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    if (!ctx) return;
+    const W = cvs.width;
+    const H = cvs.height;
+    const cx = W / 2;
+    const cy = H / 2;
+
+    ctx.fillStyle = '#050810';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(239,68,68,0.06)';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i < W; i += 30) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke(); }
+    for (let i = 0; i < H; i += 30) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+
+    const maxOrbit = earthRadius + 42000;
+    const scale = Math.min(W, H) * 0.42 / maxOrbit;
+    const earthR = earthRadius * scale;
+    const innerR = (earthRadius + departOrbit) * scale;
+    const outerR = (earthRadius + destOrbit) * scale;
+
+    // Earth
+    const eGrad = ctx.createRadialGradient(cx, cy, earthR * 0.2, cx, cy, earthR);
+    eGrad.addColorStop(0, '#2dd4bf');
+    eGrad.addColorStop(1, '#1e3a5f');
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(earthR, 6), 0, Math.PI * 2);
+    ctx.fillStyle = eGrad;
+    ctx.fill();
+
+    // Inner orbit (blue)
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Outer orbit (green)
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Transfer ellipse (orange dashed)
+    const semiMajor = (innerR + outerR) / 2;
+    const semiMinor = Math.sqrt(innerR * outerR);
+    const ecx = cx + (semiMajor - innerR);
+
+    ctx.beginPath();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#f97316';
+    ctx.lineWidth = 2;
+    // Draw top half of ellipse (transfer path)
+    for (let a = Math.PI; a <= Math.PI * 2; a += 0.02) {
+      const ex = ecx + semiMajor * Math.cos(a) * -1;
+      const ey = cy + semiMinor * Math.sin(a);
+      if (a === Math.PI) ctx.moveTo(ex, ey);
+      else ctx.lineTo(ex, ey);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Burn markers
+    const drawBurn = (x: number, y: number) => {
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    };
+    drawBurn(cx + innerR, cy); // Departure burn (right side)
+    drawBurn(cx - outerR, cy); // Arrival burn (left side)
+
+    // Labels
+    ctx.fillStyle = '#60a5fa';
+    ctx.font = '9px monospace';
+    ctx.fillText(`${departOrbit} km`, cx + innerR + 5, cy - 8);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillText(`${destOrbit} km`, cx + outerR + 5, cy + 12);
+    ctx.fillStyle = '#f97316';
+    ctx.fillText('Transfer', cx - 25, cy - semiMinor - 5);
+  }, [departOrbit, destOrbit]);
+
+  return {
+    controls: (
+      <>
+        <Slider label="Departure Orbit" value={departOrbit} min={200} max={2000} step={10} unit="km" onChange={setDepartOrbit} />
+        <Slider label="Destination Orbit" value={destOrbit} min={1000} max={42000} step={100} unit="km" onChange={setDestOrbit} />
+        <div style={{ marginTop: 12 }}>
+          <Readout label="Δv₁ (departure)" value={dv1.toFixed(3)} unit="km/s" />
+          <Readout label="Δv₂ (arrival)" value={dv2.toFixed(3)} unit="km/s" />
+          <Readout label="Total Δv" value={totalDv.toFixed(3)} unit="km/s" />
+          <Readout label="Transfer Time" value={transferTime.toFixed(1)} unit="hours" />
+        </div>
+      </>
+    ),
+    canvas: <canvas ref={canvasRef} width={500} height={300} style={{ width: '100%', height: '100%', borderRadius: 6, border: '1px solid rgba(239,68,68,0.15)' }} />,
+    scene: (
+      <Scene3D>
+        <TransferScene3D departOrbit={departOrbit} destOrbit={destOrbit} />
+      </Scene3D>
+    ),
+    equation: <EquationRef latex="\\Delta v = \\sqrt{\\frac{\\mu}{r_1}}\\left(\\sqrt{\\frac{2r_2}{r_1+r_2}}-1\\right)" description="Hohmann Transfer — The most fuel-efficient two-impulse orbital transfer" />,
+  };
+}
+
+function TransferScene3D({ departOrbit, destOrbit }: { departOrbit: number; destOrbit: number }) {
+  const { invalidate } = useThree();
+  const satRef = useRef<THREE.Mesh>(null);
+  const angleRef = useRef(0);
+
+  const earthRadius = 6371;
+  const scale = 1 / earthRadius;
+  const innerR = (earthRadius + departOrbit) * scale;
+  const outerR = (earthRadius + destOrbit) * scale;
+
+  useEffect(() => { invalidate(); }, [departOrbit, destOrbit, invalidate]);
+
+  useFrame((_, delta) => {
+    angleRef.current += delta * 0.3;
+    if (satRef.current) {
+      // Animate along transfer ellipse approximation
+      const a = angleRef.current % (Math.PI * 2);
+      const r = innerR + (outerR - innerR) * (0.5 - 0.5 * Math.cos(a));
+      satRef.current.position.x = Math.cos(a) * r;
+      satRef.current.position.z = Math.sin(a) * r;
+    }
+    invalidate();
+  });
+
+  const makeRing = (r: number): [number, number, number][] => {
+    const pts: [number, number, number][] = [];
+    for (let i = 0; i <= 64; i++) {
+      const a = (i / 64) * Math.PI * 2;
+      pts.push([Math.cos(a) * r, 0, Math.sin(a) * r]);
+    }
+    return pts;
+  };
+
+  // Transfer ellipse points
+  const transferPts: [number, number, number][] = [];
+  for (let i = 0; i <= 32; i++) {
+    const a = Math.PI + (i / 32) * Math.PI;
+    const semiMajor = (innerR + outerR) / 2;
+    const semiMinor = Math.sqrt(innerR * outerR);
+    transferPts.push([Math.cos(a) * semiMajor, 0, Math.sin(a) * semiMinor]);
+  }
+
+  return (
+    <>
+      <Sphere args={[1, 32, 32]}>
+        <meshStandardMaterial color="#1e6091" roughness={0.8} />
+      </Sphere>
+      <Line points={makeRing(innerR)} color="#60a5fa" lineWidth={1} />
+      <Line points={makeRing(outerR)} color="#4ade80" lineWidth={1} />
+      <Line points={transferPts} color="#f97316" lineWidth={2} />
+      <mesh ref={satRef}>
+        <sphereGeometry args={[0.06, 16, 16]} />
+        <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={2} />
+      </mesh>
+    </>
+  );
+}
+
+// ─── Simulator 5: E=mc² ─────────────────────────────────────────────────────
+
+function Emc2Controls() {
+  const [massExp, setMassExp] = useState(0); // log10(mass in kg)
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const mass = Math.pow(10, massExp);
+  const c = 3e8;
+  const energy = mass * c * c;
+  const tntTons = energy / 4.184e9;
+  const hiroshimas = energy / 6.3e13;
+  const nycDays = energy / 5e14;
+
+  const formatSci = (n: number): string => {
+    if (n < 1000) return n.toFixed(1);
+    const exp = Math.floor(Math.log10(n));
+    const mantissa = n / Math.pow(10, exp);
+    return `${mantissa.toFixed(2)} x 10^${exp}`;
+  };
+
+  useEffect(() => {
+    const cvs = canvasRef.current;
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    if (!ctx) return;
+    const W = cvs.width;
+    const H = cvs.height;
+
+    ctx.fillStyle = '#050810';
+    ctx.fillRect(0, 0, W, H);
+
+    // Energy pulse ring
+    const cx = W / 2;
+    const cy = H / 2;
+    const maxR = Math.min(W, H) * 0.4;
+    const pulseR = maxR * Math.min(1, (massExp + 3) / 5);
+
+    for (let r = pulseR; r > 5; r -= 15) {
+      const alpha = (r / pulseR) * 0.3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(251,191,36,${alpha})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Center glow
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, pulseR * 0.3);
+    grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+    grad.addColorStop(0.5, 'rgba(251,191,36,0.4)');
+    grad.addColorStop(1, 'rgba(251,191,36,0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, pulseR * 0.3, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Bar chart on the right
+    const barX = W * 0.6;
+    const barW = W * 0.35;
+    const bars = [
+      { label: 'TNT (tons)', value: Math.log10(Math.max(tntTons, 1)), max: 20, color: '#ef4444' },
+      { label: 'Hiroshimas', value: Math.log10(Math.max(hiroshimas, 0.01)), max: 15, color: '#f97316' },
+      { label: 'NYC days', value: Math.log10(Math.max(nycDays, 0.001)), max: 10, color: '#fbbf24' },
+    ];
+
+    bars.forEach((bar, i) => {
+      const by = 40 + i * 60;
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '10px monospace';
+      ctx.fillText(bar.label, barX, by - 5);
+
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(barX, by, barW, 16);
+
+      const frac = Math.max(0, Math.min(1, bar.value / bar.max));
+      ctx.fillStyle = bar.color;
+      ctx.fillRect(barX, by, barW * frac, 16);
+    });
+
+    // Mass label
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(`m = ${mass >= 1 ? mass.toFixed(mass < 10 ? 1 : 0) : mass.toExponential(1)} kg`, 10, 20);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillText(`E = ${formatSci(energy)} J`, 10, 38);
+  }, [massExp, mass, energy, tntTons, hiroshimas, nycDays]);
+
+  return {
+    controls: (
+      <>
+        <Slider label="Mass (log scale)" value={massExp} min={-3} max={2} step={0.1} unit="kg exp" onChange={setMassExp} />
+        <div style={{ marginTop: 4, fontSize: 11, color: '#9ca3af' }}>
+          Actual mass: <span style={{ color: '#fbbf24' }}>{mass >= 1 ? mass.toFixed(mass < 10 ? 1 : 0) : mass.toExponential(1)} kg</span>
+        </div>
+        <div style={{ marginTop: 12 }}>
+          <Readout label="Energy" value={formatSci(energy)} unit="J" />
+          <Readout label="TNT Equivalent" value={formatSci(tntTons)} unit="tons" />
+          <Readout label="Hiroshima Bombs" value={formatSci(hiroshimas)} />
+          <Readout label="Powers NYC for" value={nycDays >= 1 ? nycDays.toFixed(1) : nycDays.toExponential(1)} unit="days" />
+        </div>
+      </>
+    ),
+    canvas: <canvas ref={canvasRef} width={500} height={300} style={{ width: '100%', height: '100%', borderRadius: 6, border: '1px solid rgba(239,68,68,0.15)' }} />,
+    scene: (
+      <Scene3D>
+        <Emc2Scene3D massExp={massExp} />
+      </Scene3D>
+    ),
+    equation: <EquationRef latex="E = mc^2" description="Mass-Energy Equivalence — Einstein's most famous equation" />,
+  };
+}
+
+function Emc2Scene3D({ massExp }: { massExp: number }) {
+  const { invalidate } = useThree();
+  const sphereRef = useRef<THREE.Mesh>(null);
+
+  const scale = 0.3 + ((massExp + 3) / 5) * 1.2;
+  // Color: warm yellow for small, brilliant white for large
+  const t = (massExp + 3) / 5;
+  const color = new THREE.Color().lerpColors(new THREE.Color('#fbbf24'), new THREE.Color('#ffffff'), Math.min(t, 1));
+
+  useEffect(() => { invalidate(); }, [massExp, invalidate]);
+
+  useFrame((_, delta) => {
+    if (sphereRef.current) {
+      sphereRef.current.rotation.y += delta * 0.5;
+    }
+    invalidate();
+  });
+
+  return (
+    <>
+      <Sphere ref={sphereRef} args={[scale, 32, 32]}>
+        <meshStandardMaterial
+          color={color}
+          emissive={color}
+          emissiveIntensity={1.5}
+          roughness={0.2}
+        />
+      </Sphere>
+      <Sparkles count={80} scale={[scale * 4, scale * 4, scale * 4]} size={2} speed={1.5} color={color.getHexString()} />
+    </>
+  );
+}
+
+// ─── Main PhysicsLab Component ──────────────────────────────────────────────
+
+const TABS: { id: SimId; label: string }[] = [
+  { id: 'orbital', label: 'ORBITAL' },
+  { id: 'rocket', label: 'ROCKET' },
+  { id: 'blackhole', label: 'BLACK HOLE' },
+  { id: 'transfer', label: 'TRANSFER' },
+  { id: 'emc2', label: 'E=mc\u00B2' },
+];
+
+export default function PhysicsLab() {
+  const [activeTab, setActiveTab] = useState<SimId>('orbital');
+
+  // Get the active simulator's content
+  const getSimulator = () => {
+    switch (activeTab) {
+      case 'orbital': return OrbitalControls();
+      case 'rocket': return RocketControls();
+      case 'blackhole': return BlackHoleControls();
+      case 'transfer': return TransferControls();
+      case 'emc2': return Emc2Controls();
+    }
+  };
+
+  const sim = getSimulator();
+
+  return (
+    <div style={{ fontFamily: 'ui-monospace, monospace', color: '#e5e7eb', height: '100%', display: 'flex', flexDirection: 'column' }}>
+      {/* Header */}
+      <header style={{ flexShrink: 0, marginBottom: 12 }}>
+        <div style={{ color: 'rgba(239,68,68,0.6)', fontSize: 10, letterSpacing: 3, marginBottom: 4 }}>STATION 05</div>
+        <h2 style={{ color: '#ef4444', fontSize: 16, fontWeight: 'bold', letterSpacing: 4, margin: 0 }}>PHYSICS LAB</h2>
+        <div style={{ marginTop: 8, height: 1, background: 'linear-gradient(to right, rgba(239,68,68,0.4), transparent)' }} />
+      </header>
+
+      {/* Tab bar */}
+      <div style={{ display: 'flex', gap: 2, marginBottom: 16, flexShrink: 0, flexWrap: 'wrap' }}>
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            style={{
+              padding: '6px 14px',
+              fontSize: 11,
+              fontFamily: 'ui-monospace, monospace',
+              letterSpacing: 2,
+              textTransform: 'uppercase',
+              border: '1px solid',
+              borderColor: activeTab === tab.id ? '#ef4444' : 'rgba(239,68,68,0.2)',
+              background: activeTab === tab.id ? 'rgba(239,68,68,0.15)' : 'rgba(0,0,0,0.4)',
+              color: activeTab === tab.id ? '#ef4444' : '#6b7280',
+              cursor: 'pointer',
+              borderRadius: 4,
+              boxShadow: activeTab === tab.id ? '0 0 12px rgba(239,68,68,0.3)' : 'none',
+              transition: 'all 0.2s',
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Main content: grid layout */}
+      <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '300px 1fr', gap: 16, minHeight: 0, overflow: 'auto' }}>
+        {/* Left: Controls */}
+        <div style={{ background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: 6, padding: 16, overflowY: 'auto' }}>
+          <div style={{ fontSize: 10, letterSpacing: 2, color: '#6b7280', marginBottom: 12, textTransform: 'uppercase' }}>Controls</div>
+          {sim.controls}
+          {sim.equation}
+        </div>
+
+        {/* Right: Visualizations */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0 }}>
+          {/* 2D Canvas */}
+          <div style={{ flex: 1, minHeight: 200 }}>
+            {sim.canvas}
+          </div>
+          {/* 3D Scene */}
+          <div style={{ flexShrink: 0 }}>
+            {sim.scene}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

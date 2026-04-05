@@ -38,7 +38,7 @@ const numKeyMap: Record<string, StationId> = {
 };
 
 // These stations get a custom event instead of an HTML fetch
-const EVENT_STATIONS = new Set<StationId>(['live', 'gallery']);
+const EVENT_STATIONS = new Set<StationId>(['live', 'gallery', 'physics']);
 
 // Response cache — keyed by station id
 const cache = new Map<StationId, string>();
@@ -83,6 +83,8 @@ export function deactivateStation(): void {
   if (liveContainer) liveContainer.classList.add('hidden');
   const galleryContainer = document.getElementById('gallery-station-container');
   if (galleryContainer) galleryContainer.classList.add('hidden');
+  const physicsContainer = document.getElementById('physics-station-container');
+  if (physicsContainer) physicsContainer.classList.add('hidden');
 
   currentStation = null;
 }
@@ -113,11 +115,13 @@ export async function activateStation(id: StationId): Promise<void> {
     `;
   }
 
-  // For live/gallery stations, show/hide their dedicated containers
+  // For live/gallery/physics stations, show/hide their dedicated containers
   const liveContainer = document.getElementById('live-station-container');
   if (liveContainer) liveContainer.classList.toggle('hidden', id !== 'live');
   const galleryContainer = document.getElementById('gallery-station-container');
   if (galleryContainer) galleryContainer.classList.toggle('hidden', id !== 'gallery');
+  const physicsContainer = document.getElementById('physics-station-container');
+  if (physicsContainer) physicsContainer.classList.toggle('hidden', id !== 'physics');
 
   if (EVENT_STATIONS.has(id)) {
     // Clear loading text since container handles its own display
