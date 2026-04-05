@@ -6,6 +6,7 @@ import StatusBar from '../components/shell/StatusBar.astro';
 import InstrumentPanel from '../components/shell/InstrumentPanel.astro';
 import FunctionKeyBar from '../components/shell/FunctionKeyBar.astro';
 import Viewport from '../components/shell/Viewport.astro';
+import Starfield from '../components/shell/Starfield.tsx';
 
 const leftPanels = [
   { id: 'missions', label: 'MISSIONS',  fkey: 'F1', color: '#4ade80', line1: 'Mercury → Artemis', line2: '92 missions archived' },
@@ -33,8 +34,8 @@ const rightPanels = [
 
 <body class="scanlines font-mono bg-hud-bg text-gray-200 h-screen flex flex-col overflow-hidden">
 
-  <!-- Fixed starfield container (populated by canvas script in Task 4) -->
-  <div id="starfield-container" class="fixed inset-0 z-0 pointer-events-none"></div>
+  <!-- Animated starfield React island -->
+  <Starfield client:load />
 
   <!-- Fixed nebula gradient overlays -->
   <div
