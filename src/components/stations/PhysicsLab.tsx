@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Sphere, Line, Sparkles } from '@react-three/drei';
 import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import * as THREE from 'three';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
