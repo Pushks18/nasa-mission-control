@@ -12,6 +12,7 @@ import LiveDataStation from '../components/stations/LiveDataStation.tsx';
 import GalleryStation from '../components/stations/GalleryStation.tsx';
 import PhysicsLab from '../components/stations/PhysicsLab.tsx';
 import StatusBarLive from '../components/live/StatusBarLive.tsx';
+import TarsWidget from '../components/tars/TarsWidget.tsx';
 
 const leftPanels = [
   { id: 'missions', label: 'MISSIONS',  fkey: '1', color: '#4ade80', line1: 'Mercury → Artemis', line2: '92 missions archived' },
@@ -149,6 +150,9 @@ const rightPanels = [
     </div>
 
   </div>
+
+  <!-- TARS chatbot widget -->
+  <TarsWidget client:load />
 
   <!-- Slot for additional page content (scripts, modals, etc.) -->
   <slot />
