@@ -1,6 +1,6 @@
 ---
 // Viewport.astro — Central content area with HUD brackets
-import TimelineCloud from './TimelineCloud.astro';
+import SpaceJourney from './SpaceJourney.tsx';
 ---
 
 <main
@@ -21,58 +21,9 @@ import TimelineCloud from './TimelineCloud.astro';
     <span class="animate-pulse">●</span> REC
   </div>
 
-  <!-- Welcome content (default state) -->
-  <div id="welcome-content" class="text-center flex flex-col items-center pt-[15vh] overflow-y-auto h-full px-8">
-    <div class="text-amber-400 text-4xl tracking-[12px] font-bold mb-2">N A S A</div>
-    <div class="text-gray-200 text-lg tracking-[6px] mb-1">M I S S I O N &nbsp; C O N T R O L</div>
-    <div class="text-amber-500 text-sm mt-6 mb-1">WELCOME, COMMANDER</div>
-    <div class="text-gray-500 text-xs mb-8">Explore 65+ years of human spaceflight</div>
-
-    <!-- Quick launch station grid -->
-    <div class="grid grid-cols-3 gap-2 max-w-lg w-full mb-8">
-      <button data-station="missions" class="border border-green-500/20 rounded p-2 text-left hover:bg-green-500/5 transition-colors cursor-pointer">
-        <span class="text-green-400 text-xs font-bold">1</span>
-        <span class="text-gray-400 text-xs ml-1">MISSIONS</span>
-      </button>
-      <button data-station="crew" class="border border-amber-500/20 rounded p-2 text-left hover:bg-amber-500/5 transition-colors cursor-pointer">
-        <span class="text-amber-400 text-xs font-bold">2</span>
-        <span class="text-gray-400 text-xs ml-1">CREW</span>
-      </button>
-      <button data-station="vehicles" class="border border-blue-500/20 rounded p-2 text-left hover:bg-blue-500/5 transition-colors cursor-pointer">
-        <span class="text-blue-400 text-xs font-bold">3</span>
-        <span class="text-gray-400 text-xs ml-1">VEHICLES</span>
-      </button>
-      <button data-station="live" class="border border-purple-500/20 rounded p-2 text-left hover:bg-purple-500/5 transition-colors cursor-pointer">
-        <span class="text-purple-400 text-xs font-bold">4</span>
-        <span class="text-gray-400 text-xs ml-1">LIVE DATA</span>
-      </button>
-      <button data-station="physics" class="border border-red-500/20 rounded p-2 text-left hover:bg-red-500/5 transition-colors cursor-pointer">
-        <span class="text-red-400 text-xs font-bold">5</span>
-        <span class="text-gray-400 text-xs ml-1">PHYSICS LAB</span>
-      </button>
-      <button data-station="future" class="border border-teal-500/20 rounded p-2 text-left hover:bg-teal-500/5 transition-colors cursor-pointer">
-        <span class="text-teal-400 text-xs font-bold">6</span>
-        <span class="text-gray-400 text-xs ml-1">FUTURE</span>
-      </button>
-      <button data-station="gallery" class="border border-pink-500/20 rounded p-2 text-left hover:bg-pink-500/5 transition-colors cursor-pointer">
-        <span class="text-pink-400 text-xs font-bold">7</span>
-        <span class="text-gray-400 text-xs ml-1">GALLERY</span>
-      </button>
-      <button data-station="timeline" class="border border-yellow-500/20 rounded p-2 text-left hover:bg-yellow-500/5 transition-colors cursor-pointer">
-        <span class="text-yellow-400 text-xs font-bold">8</span>
-        <span class="text-gray-400 text-xs ml-1">TIMELINE</span>
-      </button>
-      <button data-station="science" class="border border-gray-500/20 rounded p-2 text-left hover:bg-gray-500/5 transition-colors cursor-pointer">
-        <span class="text-gray-400 text-xs font-bold">9</span>
-        <span class="text-gray-400 text-xs ml-1">SCIENCE</span>
-      </button>
-    </div>
-
-    <div class="text-gray-600 text-xs">
-      Press a number key (1-9) or &#8984;K to search
-    </div>
-
-    <TimelineCloud />
+  <!-- Welcome content (default state) — replaced by parallax space journey -->
+  <div id="welcome-content" class="h-full overflow-hidden">
+    <SpaceJourney client:load />
   </div>
 
   <!-- Station content (hidden until a station is loaded) -->

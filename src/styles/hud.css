@@ -308,6 +308,18 @@
 }
 
 /* ------------------------------------------------------------
+   Space Journey scroll indicator pulse
+   ------------------------------------------------------------ */
+@keyframes space-journey-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.space-journey-pulse {
+  animation: space-journey-pulse 2s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------
    Reduced motion — disable all custom animations
    ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
@@ -337,5 +349,10 @@
 
   .panel-glow {
     transition: none;
+  }
+
+  .space-journey-pulse {
+    animation: none;
+    opacity: 0.7;
   }
 }
