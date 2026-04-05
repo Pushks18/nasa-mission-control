@@ -112,3 +112,44 @@ body {
   background-color: rgba(96, 165, 250, 0.25);
   color: #60a5fa;
 }
+
+@media (max-width: 768px) {
+  body {
+    overflow: auto;
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: rgba(10, 14, 23, 0.95);
+    border-top: 1px solid rgba(74, 222, 128, 0.2);
+    backdrop-filter: blur(8px);
+    transform: translateY(calc(100% - 44px));
+    transition: transform 0.3s ease;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .mobile-drawer.open {
+    transform: translateY(0);
+  }
+
+  .mobile-drawer-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    cursor: pointer;
+  }
+
+  .mobile-drawer-handle::before {
+    content: '';
+    width: 32px;
+    height: 4px;
+    background: rgba(74, 222, 128, 0.3);
+    border-radius: 2px;
+  }
+}

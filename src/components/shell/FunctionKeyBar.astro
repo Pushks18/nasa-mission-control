@@ -13,7 +13,7 @@ const stations = [
 ];
 ---
 
-<footer class="flex border-t border-hud-green/20 bg-black/60 shrink-0 z-10">
+<footer class="flex justify-start md:justify-center overflow-x-auto whitespace-nowrap border-t border-hud-green/20 bg-black/60 shrink-0 z-10">
   {stations.map((s) => (
     <button
       data-station={s.id}

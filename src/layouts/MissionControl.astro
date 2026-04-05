@@ -34,6 +34,11 @@ const rightPanels = [
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="NASA Mission Control — Interactive space exploration interface" />
   <title>NASA Mission Control</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+  <meta property="og:title" content="NASA Mission Control" />
+  <meta property="og:description" content="An immersive interactive experience exploring NASA missions, astronauts, physics, and the future of space exploration." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0a0e17" />
 </head>
 
 <body class="scanlines font-mono bg-hud-bg text-gray-200 h-screen flex flex-col overflow-hidden">
@@ -65,10 +70,10 @@ const rightPanels = [
     <StatusBarLive client:load />
 
     <!-- Central 3-column grid -->
-    <div class="grid flex-1 overflow-hidden" style="grid-template-columns: 200px 1fr 200px;">
+    <div class="grid grid-cols-1 md:grid-cols-[200px_1fr_200px] flex-1 overflow-hidden">
 
-      <!-- Left instrument panels -->
-      <aside class="flex flex-col gap-2 p-2 border-r border-hud-green/20 bg-black/40 overflow-y-auto">
+      <!-- Left instrument panels (hidden on mobile) -->
+      <aside class="hidden md:flex flex-col gap-2 p-2 border-r border-hud-green/20 bg-black/40 overflow-y-auto">
         {leftPanels.map((p) => (
           <InstrumentPanel
             id={p.id}
@@ -84,8 +89,8 @@ const rightPanels = [
       <!-- Center viewport -->
       <Viewport />
 
-      <!-- Right instrument panels -->
-      <aside class="flex flex-col gap-2 p-2 border-l border-hud-green/20 bg-black/40 overflow-y-auto">
+      <!-- Right instrument panels (hidden on mobile) -->
+      <aside class="hidden md:flex flex-col gap-2 p-2 border-l border-hud-green/20 bg-black/40 overflow-y-auto">
         {rightPanels.map((p) => (
           <InstrumentPanel
             id={p.id}
@@ -98,6 +103,23 @@ const rightPanels = [
         ))}
       </aside>
 
+    </div>
+
+    <!-- Mobile drawer (visible only on mobile) -->
+    <div class="md:hidden mobile-drawer" id="mobile-drawer">
+      <div class="mobile-drawer-handle" id="mobile-drawer-handle"></div>
+      <div class="grid grid-cols-2 gap-1 p-2">
+        {[...leftPanels, ...rightPanels].map((p) => (
+          <InstrumentPanel
+            id={p.id}
+            label={p.label}
+            fkey={p.fkey}
+            color={p.color}
+            line1={p.line1}
+            line2={p.line2}
+          />
+        ))}
+      </div>
     </div>
 
     <!-- Bottom function key bar -->
@@ -127,5 +149,14 @@ const rightPanels = [
 <script>
   import { initNavigation } from '../scripts/navigation';
   initNavigation();
+</script>
+
+<script>
+  const drawer = document.getElementById('mobile-drawer');
+  const handle = document.getElementById('mobile-drawer-handle');
+  handle?.addEventListener('click', () => drawer?.classList.toggle('open'));
+  document.querySelectorAll('#mobile-drawer [data-station]').forEach((btn) => {
+    btn.addEventListener('click', () => drawer?.classList.remove('open'));
+  });
 </script>
 </html>
