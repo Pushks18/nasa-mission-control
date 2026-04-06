@@ -1,6 +1,6 @@
 // PhysicsLab.tsx — Interactive Physics Lab with 5 simulators (React island)
 import { useState } from 'react';
-import katex from 'katex';
+import * as katex from 'katex';
 import 'katex/dist/katex.min.css';
 import BlackHoleShader from '../interactive/BlackHoleShader';
 import OrbitalShader from '../interactive/OrbitalShader';
@@ -62,35 +62,33 @@ function Readout({ label, value, unit }: ReadoutProps) {
 }
 
 function EquationRef({ latex, description }: { latex: string; description: string }) {
-  let html: string;
-  let renderOk = true;
-  try {
-    html = katex.renderToString(latex, { throwOnError: false, displayMode: true });
-    // KaTeX returns a string even on soft errors — check for actual rendered output
-    if (!html || html.includes('katex-error')) renderOk = false;
-  } catch {
-    html = '';
-    renderOk = false;
+  // Try multiple ways to access katex.renderToString
+  const render = (katex as any).renderToString || (katex as any).default?.renderToString;
+
+  let html = '';
+  if (render) {
+    try {
+      html = render(latex, { throwOnError: false, displayMode: true });
+    } catch {
+      html = '';
+    }
   }
 
   return (
     <div style={{ borderTop: '1px solid rgba(239,68,68,0.2)', paddingTop: 12, marginTop: 16 }}>
-      {renderOk ? (
+      {html ? (
         <div
           dangerouslySetInnerHTML={{ __html: html }}
-          style={{ fontSize: 20, textAlign: 'center', padding: '8px 0' }}
+          style={{ fontSize: 22, textAlign: 'center', padding: '12px 0' }}
         />
       ) : (
         <div style={{
-          fontFamily: 'ui-monospace, "Cascadia Code", "Fira Code", monospace',
-          fontSize: 16,
+          fontFamily: '"Times New Roman", Georgia, serif',
+          fontSize: 22,
           textAlign: 'center',
-          color: '#fca5a5',
-          background: 'rgba(239,68,68,0.08)',
-          borderRadius: 4,
-          padding: '10px 8px',
-          letterSpacing: 0.5,
-          overflowX: 'auto',
+          color: '#fbbf24',
+          padding: '12px 8px',
+          fontStyle: 'italic',
         }}>
           {latex}
         </div>

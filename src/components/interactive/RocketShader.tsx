@@ -108,18 +108,9 @@ const fragmentShader = `
     vec2 uv = (vUv - 0.5) * 2.0;
     uv.x *= uResolution.x / uResolution.y;
 
-    // Apply camera rotation as a 2D view offset + slight perspective tilt
-    float cosY = cos(uCamRotY);
-    float sinY = sin(uCamRotY);
-    float cosX = cos(uCamRotX - 0.15); // offset from default
-    vec2 rotatedUv = vec2(
-      uv.x * cosY - uv.y * sinY * 0.15,
-      uv.y * (1.0 + cosX * 0.1) + uv.x * sinY * 0.15
-    );
-    // Scale by zoom (default uCamDist=3.0 maps to 1.0 scale)
+    // Zoom only (drag rotation disabled — rocket is a 2D side-view diagram)
     float zoomScale = 3.0 / uCamDist;
-    rotatedUv *= zoomScale;
-    uv = rotatedUv;
+    uv *= zoomScale;
 
     vec3 col = vec3(0.0);
 
