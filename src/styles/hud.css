@@ -2,17 +2,19 @@
    hud.css — HUD visual effects for NASA Mission Control
    ============================================================ */
 
-/* Station overlay containers: hide with opacity (not display:none)
-   so child components (Leaflet maps, Three.js canvases) keep their dimensions */
+/* Station overlay containers: hide with visibility (not display:none)
+   so child components (Leaflet maps, Three.js canvases) keep their dimensions.
+   Use visibility:hidden which preserves layout dimensions but hides content and
+   disables interaction. */
 .station-overlay-hidden {
+  visibility: hidden !important;
   opacity: 0 !important;
-  pointer-events: none !important;
-  z-index: -1 !important;
+  z-index: 5 !important;
 }
 .station-overlay-visible {
-  opacity: 1;
-  pointer-events: none;
-  z-index: 20;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 25 !important;
 }
 
 /* ------------------------------------------------------------
