@@ -17,9 +17,10 @@ const fragmentShader = `
   uniform float uCamRotX;
   uniform float uCamRotY;
   uniform float uCamDist;
+  uniform float uMaxIter;
+  uniform float uStepSize;
 
   #define MAX_ITERATIONS 200
-  #define STEP_SIZE 0.1
   #define PI 3.1415926535897932384626433832795
   #define TAU 6.283185307179586476925286766559
 
@@ -87,7 +88,11 @@ const fragmentShader = `
 
     float h2 = pow(length(cross(rayPos, rayDir)), 2.0);
 
+    float stepSize = uStepSize;
+
     for (int i = 0; i < MAX_ITERATIONS; i++) {
+      if (float(i) >= uMaxIter) break;
+
       float dist = length(rayPos - blackholePos);
 
       // Event horizon check
@@ -96,12 +101,12 @@ const fragmentShader = `
       }
 
       // Schwarzschild metric - gravitational lensing
-      rayDir += -1.5 * h2 * rayPos / pow(pow(dist, 2.0), 2.5) * STEP_SIZE;
+      rayDir += -1.5 * h2 * rayPos / pow(pow(dist, 2.0), 2.5) * stepSize;
 
-      vec3 steppedRayPos = rayPos + rayDir * STEP_SIZE;
+      vec3 steppedRayPos = rayPos + rayDir * stepSize;
 
       // Varying disk depth using FBM
-      float depth = pow(STEP_SIZE, 3.0) + fbm(rayPos, 5, 10.0, 1.8, 10.5) * 0.05;
+      float depth = pow(stepSize, 3.0) + fbm(rayPos, 5, 10.0, 1.8, 10.5) * 0.05;
 
       // Accretion disk check
       if (dist > innerDiskRadius && dist < outerDiskRadius && rayPos.y * steppedRayPos.y < depth) {
@@ -129,7 +134,7 @@ const fragmentShader = `
 
         diskDensity *= inversesqrt(dist) * densityVariation;
 
-        float opticalDepth = STEP_SIZE * 50.0 * diskDensity;
+        float opticalDepth = stepSize * 50.0 * diskDensity;
 
         // Disk color: hot inner (white/blue) to cool outer (red/orange)
         float t = (dist - innerDiskRadius) / (outerDiskRadius - innerDiskRadius);
@@ -191,7 +196,9 @@ export default function BlackHoleShader({ mass }: Props) {
   const [isDragging, setIsDragging] = useState(false);
   const [rotation, setRotation] = useState({ x: 0.2, y: 0 });
   const [zoom, setZoom] = useState(10);
+  const [interacting, setInteracting] = useState(false);
   const lastMouse = useRef({ x: 0, y: 0 });
+  const debounceRef = useRef<number>(0);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -206,7 +213,7 @@ export default function BlackHoleShader({ mass }: Props) {
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(1);
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
@@ -223,6 +230,8 @@ export default function BlackHoleShader({ mass }: Props) {
         uCamRotX: { value: 0.2 },
         uCamRotY: { value: 0 },
         uCamDist: { value: 10 },
+        uMaxIter: { value: 200 },
+        uStepSize: { value: 0.1 },
       },
       vertexShader,
       fragmentShader,
@@ -274,11 +283,39 @@ export default function BlackHoleShader({ mass }: Props) {
     }
   }, [zoom]);
 
+  // Adaptive quality: reduce iterations and increase step size during interaction
+  useEffect(() => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uMaxIter.value = interacting ? 80 : 200;
+      materialRef.current.uniforms.uStepSize.value = interacting ? 0.18 : 0.1;
+    }
+  }, [interacting]);
+
+  // Lower resolution during drag for better performance
+  useEffect(() => {
+    if (rendererRef.current && containerRef.current) {
+      const w = containerRef.current.clientWidth;
+      const h = containerRef.current.clientHeight;
+      const scale = interacting ? 0.6 : 1.0;
+      rendererRef.current.setSize(w * scale, h * scale);
+      rendererRef.current.domElement.style.width = w + 'px';
+      rendererRef.current.domElement.style.height = h + 'px';
+      if (materialRef.current) {
+        materialRef.current.uniforms.uResolution.value.set(w * scale, h * scale);
+      }
+    }
+  }, [interacting]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}>
       <div
         ref={containerRef}
-        onMouseDown={(e) => { setIsDragging(true); lastMouse.current = { x: e.clientX, y: e.clientY }; }}
+        onMouseDown={(e) => {
+          setIsDragging(true);
+          setInteracting(true);
+          clearTimeout(debounceRef.current);
+          lastMouse.current = { x: e.clientX, y: e.clientY };
+        }}
         onMouseMove={(e) => {
           if (!isDragging) return;
           const dx = (e.clientX - lastMouse.current.x) * 0.005;
@@ -289,8 +326,16 @@ export default function BlackHoleShader({ mass }: Props) {
           }));
           lastMouse.current = { x: e.clientX, y: e.clientY };
         }}
-        onMouseUp={() => setIsDragging(false)}
-        onMouseLeave={() => setIsDragging(false)}
+        onMouseUp={() => {
+          setIsDragging(false);
+          clearTimeout(debounceRef.current);
+          debounceRef.current = window.setTimeout(() => setInteracting(false), 500);
+        }}
+        onMouseLeave={() => {
+          setIsDragging(false);
+          clearTimeout(debounceRef.current);
+          debounceRef.current = window.setTimeout(() => setInteracting(false), 500);
+        }}
         onWheel={(e) => {
           e.preventDefault();
           setZoom(prev => Math.max(4, Math.min(20, prev + e.deltaY * 0.01)));
