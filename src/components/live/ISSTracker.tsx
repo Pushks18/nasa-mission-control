@@ -49,9 +49,15 @@ export default function ISSTracker() {
           keyboard: false,
         }).setView([0, 0], 2);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 6,
         }).addTo(map);
+
+        // Apply dark filter to tile pane
+        const tilePane = map.getPane('tilePane');
+        if (tilePane) {
+          tilePane.style.filter = 'invert(1) hue-rotate(180deg) brightness(0.6) contrast(1.2) saturate(0.3)';
+        }
 
         mapInstanceRef.current = map;
 
@@ -72,7 +78,7 @@ export default function ISSTracker() {
         markerRef.current = L.marker([0, 0], { icon: glowIcon }).addTo(map);
 
         // Force Leaflet to recalculate size after DOM is fully rendered
-        setTimeout(() => { map.invalidateSize(); }, 100);
+        setTimeout(() => { map.invalidateSize(); }, 250);
       }
 
       // Fetch initial position
@@ -107,48 +113,68 @@ export default function ISSTracker() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-2 opacity-60 border border-purple-500/30 rounded bg-black/40">
-        <div className="text-purple-400 text-xs tracking-[3px]">ISS DATA UNAVAILABLE</div>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100%',
+        gap: 8,
+        opacity: 0.6,
+        border: '1px solid rgba(168,85,247,0.3)',
+        borderRadius: 6,
+        background: 'rgba(0,0,0,0.4)',
+      }}>
+        <div style={{ color: '#c084fc', fontSize: 12, letterSpacing: '3px' }}>ISS DATA UNAVAILABLE</div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2 border border-purple-500/30 rounded bg-black/40 overflow-hidden h-full">
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 8,
+      border: '1px solid rgba(168,85,247,0.3)',
+      borderRadius: 6,
+      background: 'rgba(0,0,0,0.4)',
+      overflow: 'hidden',
+      height: '100%',
+    }}>
       {/* Stats row */}
-      <div className="flex gap-4 px-4 pt-3 pb-1 shrink-0">
+      <div style={{ display: 'flex', gap: 16, padding: '12px 16px 4px', flexShrink: 0 }}>
         {issData ? (
           <>
-            <div className="flex flex-col">
-              <span className="text-purple-500/60 text-[9px] tracking-[2px]">LATITUDE</span>
-              <span className="text-purple-300 text-xs tracking-wider font-mono">
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span style={{ color: 'rgba(168,85,247,0.6)', fontSize: 9, letterSpacing: '2px' }}>LATITUDE</span>
+              <span style={{ color: '#d8b4fe', fontSize: 12, letterSpacing: '0.05em', fontFamily: 'monospace' }}>
                 {issData.latitude.toFixed(4)}°
               </span>
             </div>
-            <div className="flex flex-col">
-              <span className="text-purple-500/60 text-[9px] tracking-[2px]">LONGITUDE</span>
-              <span className="text-purple-300 text-xs tracking-wider font-mono">
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span style={{ color: 'rgba(168,85,247,0.6)', fontSize: 9, letterSpacing: '2px' }}>LONGITUDE</span>
+              <span style={{ color: '#d8b4fe', fontSize: 12, letterSpacing: '0.05em', fontFamily: 'monospace' }}>
                 {issData.longitude.toFixed(4)}°
               </span>
             </div>
-            <div className="flex flex-col">
-              <span className="text-purple-500/60 text-[9px] tracking-[2px]">ALTITUDE</span>
-              <span className="text-purple-300 text-xs tracking-wider font-mono">{issData.altitude} km</span>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span style={{ color: 'rgba(168,85,247,0.6)', fontSize: 9, letterSpacing: '2px' }}>ALTITUDE</span>
+              <span style={{ color: '#d8b4fe', fontSize: 12, letterSpacing: '0.05em', fontFamily: 'monospace' }}>{issData.altitude} km</span>
             </div>
-            <div className="flex flex-col">
-              <span className="text-purple-500/60 text-[9px] tracking-[2px]">VELOCITY</span>
-              <span className="text-purple-300 text-xs tracking-wider font-mono">
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <span style={{ color: 'rgba(168,85,247,0.6)', fontSize: 9, letterSpacing: '2px' }}>VELOCITY</span>
+              <span style={{ color: '#d8b4fe', fontSize: 12, letterSpacing: '0.05em', fontFamily: 'monospace' }}>
                 {issData.velocity.toLocaleString()} km/h
               </span>
             </div>
           </>
         ) : (
-          <div className="text-purple-400 text-[10px] tracking-[3px] animate-pulse">ACQUIRING SIGNAL…</div>
+          <div style={{ color: '#c084fc', fontSize: 10, letterSpacing: '3px' }}>ACQUIRING SIGNAL…</div>
         )}
       </div>
 
       {/* Map */}
-      <div ref={mapRef} className="flex-1 min-h-0" style={{ width: '100%', minHeight: '180px', height: '300px' }} />
+      <div ref={mapRef} style={{ flex: 1, minHeight: '180px', width: '100%', height: '300px' }} />
     </div>
   );
 }

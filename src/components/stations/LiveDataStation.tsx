@@ -3,21 +3,28 @@ import LaunchCountdown from '../live/LaunchCountdown';
 
 export default function LiveDataStation() {
   return (
-    <div className="flex flex-col gap-4 h-full">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, height: '100%' }}>
       {/* Header */}
-      <header className="shrink-0">
-        <div className="text-purple-500/60 text-[10px] tracking-[3px] mb-1">STATION 04</div>
-        <h2 className="text-purple-400 text-base font-bold tracking-[4px]">LIVE TELEMETRY</h2>
+      <header style={{ flexShrink: 0 }}>
+        <div style={{ color: 'rgba(168,85,247,0.6)', fontSize: 10, letterSpacing: '3px', marginBottom: 4 }}>STATION 04</div>
+        <h2 style={{ color: '#c084fc', fontSize: 16, fontWeight: 'bold', letterSpacing: '4px', margin: 0 }}>LIVE TELEMETRY</h2>
         <div
-          className="mt-2 h-px"
-          style={{ background: 'linear-gradient(to right, rgba(168,85,247,0.4), transparent)' }}
+          style={{
+            marginTop: 8,
+            height: 1,
+            background: 'linear-gradient(to right, rgba(168,85,247,0.4), transparent)',
+          }}
         />
       </header>
 
-      {/* 2-column grid */}
-      <div className="grid grid-cols-2 gap-4 flex-1 min-h-0">
-        <ISSTracker />
-        <LaunchCountdown />
+      {/* Vertical stack layout */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, flex: 1, minHeight: 0 }}>
+        <div style={{ flex: '0 0 auto' }}>
+          <ISSTracker />
+        </div>
+        <div style={{ flex: 1 }}>
+          <LaunchCountdown />
+        </div>
       </div>
     </div>
   );

@@ -59,34 +59,60 @@ export default function LaunchCountdown() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-2 opacity-60">
-        <div className="text-amber-400 text-xs tracking-[3px]">LAUNCH DATA UNAVAILABLE</div>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100%',
+        gap: 8,
+        opacity: 0.6,
+      }}>
+        <div style={{ color: '#fbbf24', fontSize: 12, letterSpacing: '3px' }}>LAUNCH DATA UNAVAILABLE</div>
       </div>
     );
   }
 
   if (!launch || !timeLeft) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-amber-400 text-xs tracking-[3px] animate-pulse">LOADING LAUNCH DATA…</div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+        <div style={{ color: '#fbbf24', fontSize: 12, letterSpacing: '3px' }}>LOADING LAUNCH DATA…</div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 border border-amber-500/30 rounded bg-black/40 h-full">
-      <div className="text-amber-400 text-xs tracking-[4px] font-bold">NEXT LAUNCH</div>
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 16,
+      padding: 16,
+      border: '1px solid rgba(245,158,11,0.3)',
+      borderRadius: 6,
+      background: 'rgba(0,0,0,0.4)',
+      height: '100%',
+    }}>
+      <div style={{ color: '#fbbf24', fontSize: 12, letterSpacing: '4px', fontWeight: 'bold' }}>NEXT LAUNCH</div>
 
-      <div className="text-amber-300 text-3xl tracking-[6px] font-mono font-bold tabular-nums">
+      <div style={{ color: '#fcd34d', fontSize: 30, letterSpacing: '6px', fontFamily: 'monospace', fontWeight: 'bold', fontVariantNumeric: 'tabular-nums' }}>
         {pad(timeLeft.days)}:{pad(timeLeft.hours)}:{pad(timeLeft.minutes)}:{pad(timeLeft.seconds)}
       </div>
-      <div className="text-amber-500/60 text-[10px] tracking-widest">DD : HH : MM : SS</div>
+      <div style={{ color: 'rgba(245,158,11,0.6)', fontSize: 10, letterSpacing: '0.1em' }}>DD : HH : MM : SS</div>
 
-      <div className="mt-2 space-y-2">
-        <div className="text-amber-200 text-sm tracking-wider font-semibold leading-snug">{launch.name}</div>
-        <div className="text-amber-500/70 text-[11px] tracking-wider">{launch.pad}</div>
-        <div className="text-amber-500/70 text-[11px] tracking-wider">{launch.location}</div>
-        <span className="inline-block mt-1 px-2 py-0.5 border border-amber-400/40 text-amber-400 text-[10px] tracking-[2px] rounded">
+      <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ color: '#fde68a', fontSize: 14, letterSpacing: '0.05em', fontWeight: 600, lineHeight: 1.3 }}>{launch.name}</div>
+        <div style={{ color: 'rgba(245,158,11,0.7)', fontSize: 11, letterSpacing: '0.05em' }}>{launch.pad}</div>
+        <div style={{ color: 'rgba(245,158,11,0.7)', fontSize: 11, letterSpacing: '0.05em' }}>{launch.location}</div>
+        <span style={{
+          display: 'inline-block',
+          marginTop: 4,
+          padding: '2px 8px',
+          border: '1px solid rgba(251,191,36,0.4)',
+          color: '#fbbf24',
+          fontSize: 10,
+          letterSpacing: '2px',
+          borderRadius: 4,
+        }}>
           {launch.status}
         </span>
       </div>
