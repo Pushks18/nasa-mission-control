@@ -30,15 +30,35 @@ export default function ISSTracker() {
   useEffect(() => {
     let intervalId: ReturnType<typeof setInterval>;
     let destroyed = false;
+    let observer: MutationObserver | null = null;
 
     async function initMap() {
       const L = (await import('leaflet')).default;
 
       if (destroyed || !mapRef.current) return;
 
+      // Wait until the map container is actually visible (has dimensions)
+      // The parent #live-station-container starts as display:none (hidden class)
+      const container = mapRef.current;
+      if (container.clientWidth === 0 || container.clientHeight === 0) {
+        // Watch for the container becoming visible
+        const liveContainer = document.getElementById('live-station-container');
+        if (liveContainer) {
+          observer = new MutationObserver(() => {
+            if (container.clientWidth > 0 && container.clientHeight > 0) {
+              observer?.disconnect();
+              observer = null;
+              initMap(); // retry
+            }
+          });
+          observer.observe(liveContainer, { attributes: true, attributeFilter: ['class'] });
+        }
+        return;
+      }
+
       // Init map once
       if (!mapInstanceRef.current) {
-        const map = L.map(mapRef.current, {
+        const map = L.map(container, {
           zoomControl: false,
           attributionControl: false,
           scrollWheelZoom: false,
@@ -53,7 +73,7 @@ export default function ISSTracker() {
           maxZoom: 6,
         }).addTo(map);
 
-        // Apply dark filter to tile pane
+        // Apply dark filter to tile pane for dark theme
         const tilePane = map.getPane('tilePane');
         if (tilePane) {
           tilePane.style.filter = 'invert(1) hue-rotate(180deg) brightness(0.6) contrast(1.2) saturate(0.3)';
@@ -77,8 +97,22 @@ export default function ISSTracker() {
 
         markerRef.current = L.marker([0, 0], { icon: glowIcon }).addTo(map);
 
-        // Force Leaflet to recalculate size after DOM is fully rendered
-        setTimeout(() => { map.invalidateSize(); }, 250);
+        // Force Leaflet to recalculate size multiple times to ensure tiles load
+        setTimeout(() => map.invalidateSize(), 100);
+        setTimeout(() => map.invalidateSize(), 500);
+        setTimeout(() => map.invalidateSize(), 1000);
+
+        // Also invalidate whenever the live container becomes visible
+        const liveContainer = document.getElementById('live-station-container');
+        if (liveContainer) {
+          const visObserver = new MutationObserver(() => {
+            if (liveContainer.classList.contains('station-overlay-visible')) {
+              setTimeout(() => map.invalidateSize(), 50);
+              setTimeout(() => map.invalidateSize(), 300);
+            }
+          });
+          visObserver.observe(liveContainer, { attributes: true, attributeFilter: ['class'] });
+        }
       }
 
       // Fetch initial position
@@ -103,6 +137,7 @@ export default function ISSTracker() {
     return () => {
       destroyed = true;
       clearInterval(intervalId);
+      observer?.disconnect();
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
