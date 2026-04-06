@@ -135,19 +135,19 @@ const rightPanels = [
   </div>
 
   <!-- Station overlay containers (direct body children so they stack above main UI) -->
-  <div id="live-station-container" class="station-overlay-hidden fixed inset-0">
+  <div id="live-station-container" class="fixed inset-0" style="visibility:hidden;opacity:0;z-index:5;pointer-events:none;">
     <div class="absolute p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
       <LiveDataStation client:load />
     </div>
   </div>
 
-  <div id="gallery-station-container" class="station-overlay-hidden fixed inset-0">
+  <div id="gallery-station-container" class="fixed inset-0" style="visibility:hidden;opacity:0;z-index:5;pointer-events:none;">
     <div class="absolute p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
       <GalleryStation client:idle />
     </div>
   </div>
 
-  <div id="physics-station-container" class="station-overlay-hidden fixed inset-0">
+  <div id="physics-station-container" class="fixed inset-0" style="visibility:hidden;opacity:0;z-index:5;pointer-events:none;">
     <div class="absolute p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
       <PhysicsLab client:load />
     </div>

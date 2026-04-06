@@ -78,13 +78,17 @@ export function deactivateStation(): void {
     content.innerHTML = '';
   }
 
-  // Hide special containers (use opacity-based hiding to preserve dimensions)
-  const liveContainer = document.getElementById('live-station-container');
-  if (liveContainer) { liveContainer.classList.add('station-overlay-hidden'); liveContainer.classList.remove('station-overlay-visible'); }
-  const galleryContainer = document.getElementById('gallery-station-container');
-  if (galleryContainer) { galleryContainer.classList.add('station-overlay-hidden'); galleryContainer.classList.remove('station-overlay-visible'); }
-  const physicsContainer = document.getElementById('physics-station-container');
-  if (physicsContainer) { physicsContainer.classList.add('station-overlay-hidden'); physicsContainer.classList.remove('station-overlay-visible'); }
+  // Hide special containers (direct inline styles)
+  function hideContainer(el: HTMLElement | null): void {
+    if (!el) return;
+    el.style.visibility = 'hidden';
+    el.style.opacity = '0';
+    el.style.zIndex = '5';
+    el.style.pointerEvents = 'none';
+  }
+  hideContainer(document.getElementById('live-station-container'));
+  hideContainer(document.getElementById('gallery-station-container'));
+  hideContainer(document.getElementById('physics-station-container'));
 
   currentStation = null;
 }
@@ -116,22 +120,18 @@ export async function activateStation(id: StationId): Promise<void> {
   }
 
   // For live/gallery/physics stations, show/hide their dedicated containers
-  // Use opacity-based hiding (not display:none) so Leaflet/Three.js keep their dimensions
-  const liveContainer = document.getElementById('live-station-container');
-  if (liveContainer) {
-    liveContainer.classList.toggle('station-overlay-hidden', id !== 'live');
-    liveContainer.classList.toggle('station-overlay-visible', id === 'live');
+  // Use direct inline styles (bypass all CSS class issues)
+  function setContainerVisible(el: HTMLElement | null, visible: boolean): void {
+    if (!el) return;
+    el.style.visibility = visible ? 'visible' : 'hidden';
+    el.style.opacity = visible ? '1' : '0';
+    el.style.zIndex = visible ? '1000' : '5';
+    el.style.pointerEvents = visible ? 'auto' : 'none';
   }
-  const galleryContainer = document.getElementById('gallery-station-container');
-  if (galleryContainer) {
-    galleryContainer.classList.toggle('station-overlay-hidden', id !== 'gallery');
-    galleryContainer.classList.toggle('station-overlay-visible', id === 'gallery');
-  }
-  const physicsContainer = document.getElementById('physics-station-container');
-  if (physicsContainer) {
-    physicsContainer.classList.toggle('station-overlay-hidden', id !== 'physics');
-    physicsContainer.classList.toggle('station-overlay-visible', id === 'physics');
-  }
+  setContainerVisible(document.getElementById('live-station-container'), id === 'live');
+  setContainerVisible(document.getElementById('gallery-station-container'), id === 'gallery');
+  setContainerVisible(document.getElementById('physics-station-container'), id === 'physics');
+  console.log('[nav] Activated station:', id);
 
   if (EVENT_STATIONS.has(id)) {
     // Clear loading text since container handles its own display
