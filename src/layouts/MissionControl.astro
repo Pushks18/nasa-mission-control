@@ -132,27 +132,25 @@ const rightPanels = [
     <!-- Bottom function key bar -->
     <FunctionKeyBar />
 
-    <!-- Live station overlay container -->
-    <div id="live-station-container" class="station-overlay-hidden fixed inset-0 pointer-events-none">
-      <div class="absolute pointer-events-auto p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
-        <LiveDataStation client:load />
-      </div>
-    </div>
+  </div>
 
-    <!-- Gallery station overlay container -->
-    <div id="gallery-station-container" class="station-overlay-hidden fixed inset-0 pointer-events-none">
-      <div class="absolute pointer-events-auto p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
-        <GalleryStation client:idle />
-      </div>
+  <!-- Station overlay containers (direct body children so they stack above main UI) -->
+  <div id="live-station-container" class="station-overlay-hidden fixed inset-0">
+    <div class="absolute p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
+      <LiveDataStation client:load />
     </div>
+  </div>
 
-    <!-- Physics Lab station overlay container -->
-    <div id="physics-station-container" class="station-overlay-hidden fixed inset-0 pointer-events-none">
-      <div class="absolute pointer-events-auto p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
-        <PhysicsLab client:load />
-      </div>
+  <div id="gallery-station-container" class="station-overlay-hidden fixed inset-0">
+    <div class="absolute p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
+      <GalleryStation client:idle />
     </div>
+  </div>
 
+  <div id="physics-station-container" class="station-overlay-hidden fixed inset-0">
+    <div class="absolute p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
+      <PhysicsLab client:load />
+    </div>
   </div>
 
   <!-- TARS chatbot widget -->
