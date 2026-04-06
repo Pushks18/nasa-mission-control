@@ -43,7 +43,6 @@ const rightPanels = [
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0a0e17" />
   <link rel="stylesheet" href="/katex.min.css" />
-  <link rel="stylesheet" href="/leaflet.css" />
 </head>
 
 <body class="scanlines font-mono bg-hud-bg text-gray-200 h-screen flex flex-col overflow-hidden">
@@ -150,7 +149,7 @@ const rightPanels = [
     <!-- Physics Lab station overlay container -->
     <div id="physics-station-container" class="station-overlay-hidden fixed inset-0 pointer-events-none">
       <div class="absolute pointer-events-auto p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
-        <PhysicsLab client:only="react" />
+        <PhysicsLab client:load />
       </div>
     </div>
 
