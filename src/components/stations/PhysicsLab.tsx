@@ -1,6 +1,5 @@
 // PhysicsLab.tsx — Interactive Physics Lab with 5 simulators (React island)
-import { useState } from 'react';
-import * as katex from 'katex';
+import { useState, useEffect, useRef } from 'react';
 import 'katex/dist/katex.min.css';
 import BlackHoleShader from '../interactive/BlackHoleShader';
 import OrbitalShader from '../interactive/OrbitalShader';
@@ -62,37 +61,41 @@ function Readout({ label, value, unit }: ReadoutProps) {
 }
 
 function EquationRef({ latex, description }: { latex: string; description: string }) {
-  // Try multiple ways to access katex.renderToString
-  const render = (katex as any).renderToString || (katex as any).default?.renderToString;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [rendered, setRendered] = useState(false);
 
-  let html = '';
-  if (render) {
-    try {
-      html = render(latex, { throwOnError: false, displayMode: true });
-    } catch {
-      html = '';
-    }
-  }
+  useEffect(() => {
+    // Dynamically import katex at runtime in the browser
+    import('katex').then((mod) => {
+      const renderToString = mod.default?.renderToString || mod.renderToString;
+      if (renderToString && containerRef.current) {
+        try {
+          containerRef.current.innerHTML = renderToString(latex, {
+            throwOnError: false,
+            displayMode: true,
+          });
+          setRendered(true);
+        } catch {
+          // leave fallback
+        }
+      }
+    }).catch(() => {
+      // leave fallback
+    });
+  }, [latex]);
 
   return (
     <div style={{ borderTop: '1px solid rgba(239,68,68,0.2)', paddingTop: 12, marginTop: 16 }}>
-      {html ? (
-        <div
-          dangerouslySetInnerHTML={{ __html: html }}
-          style={{ fontSize: 22, textAlign: 'center', padding: '12px 0' }}
-        />
-      ) : (
-        <div style={{
-          fontFamily: '"Times New Roman", Georgia, serif',
-          fontSize: 22,
-          textAlign: 'center',
-          color: '#fbbf24',
-          padding: '12px 8px',
-          fontStyle: 'italic',
-        }}>
-          {latex}
-        </div>
-      )}
+      <div
+        ref={containerRef}
+        style={{ fontSize: 22, textAlign: 'center', padding: '12px 0', minHeight: 40 }}
+      >
+        {!rendered && (
+          <span style={{ color: '#fbbf24', fontStyle: 'italic', fontFamily: 'Georgia, serif' }}>
+            Loading equation...
+          </span>
+        )}
+      </div>
       <p style={{ color: '#6b7280', fontSize: 10, textAlign: 'center', marginTop: 4 }}>{description}</p>
     </div>
   );
