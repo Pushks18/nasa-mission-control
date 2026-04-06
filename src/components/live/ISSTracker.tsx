@@ -7,11 +7,14 @@ interface ISSData {
   velocity: number;
 }
 
-// Simple world map drawn with canvas — no external dependencies
 export default function ISSTracker() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<any>(null);
+  const markerRef = useRef<any>(null);
+  const leafletRef = useRef<any>(null);
   const [issData, setIssData] = useState<ISSData | null>(null);
   const issRef = useRef<ISSData | null>(null);
+  const initAttempted = useRef(false);
 
   async function fetchISS() {
     try {
@@ -23,165 +26,126 @@ export default function ISSTracker() {
     } catch {}
   }
 
+  // Fetch ISS data on interval
   useEffect(() => {
     fetchISS();
     const interval = setInterval(fetchISS, 5000);
     return () => clearInterval(interval);
   }, []);
 
+  // Initialize map — with retry logic for visibility
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    let destroyed = false;
+    let retryTimer: ReturnType<typeof setTimeout>;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    async function tryInitMap() {
+      if (destroyed || initAttempted.current) return;
 
-    let animId: number;
-    const trailPoints: { x: number; y: number; age: number }[] = [];
+      const container = mapContainerRef.current;
+      if (!container) return;
 
-    function draw() {
-      const w = canvas!.width;
-      const h = canvas!.height;
-
-      // Dark background
-      ctx!.fillStyle = '#0a0e17';
-      ctx!.fillRect(0, 0, w, h);
-
-      // Grid lines (latitude/longitude)
-      ctx!.strokeStyle = 'rgba(168, 85, 247, 0.08)';
-      ctx!.lineWidth = 1;
-
-      // Latitude lines
-      for (let lat = -60; lat <= 60; lat += 30) {
-        const y = h / 2 - (lat / 90) * (h / 2);
-        ctx!.beginPath();
-        ctx!.moveTo(0, y);
-        ctx!.lineTo(w, y);
-        ctx!.stroke();
+      // Check if container has actual dimensions
+      const rect = container.getBoundingClientRect();
+      if (rect.width < 50 || rect.height < 50) {
+        // Container not visible yet — retry in 500ms
+        retryTimer = setTimeout(tryInitMap, 500);
+        return;
       }
 
-      // Longitude lines
-      for (let lon = -150; lon <= 180; lon += 30) {
-        const x = (lon + 180) / 360 * w;
-        ctx!.beginPath();
-        ctx!.moveTo(x, 0);
-        ctx!.lineTo(x, h);
-        ctx!.stroke();
+      initAttempted.current = true;
+
+      // Dynamically import leaflet
+      const L = (await import('leaflet')).default;
+      leafletRef.current = L;
+
+      if (destroyed) return;
+
+      // Inject Leaflet CSS if not already present
+      if (!document.getElementById('leaflet-css-injected')) {
+        const link = document.createElement('link');
+        link.id = 'leaflet-css-injected';
+        link.rel = 'stylesheet';
+        link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        document.head.appendChild(link);
+        // Wait for CSS to load
+        await new Promise(resolve => {
+          link.onload = resolve;
+          setTimeout(resolve, 2000); // fallback timeout
+        });
       }
 
-      // Equator (brighter)
-      ctx!.strokeStyle = 'rgba(168, 85, 247, 0.15)';
-      ctx!.beginPath();
-      ctx!.moveTo(0, h / 2);
-      ctx!.lineTo(w, h / 2);
-      ctx!.stroke();
+      if (destroyed) return;
 
-      // Draw simplified continent outlines as filled regions
-      // Use a very simple coastline approximation
-      ctx!.fillStyle = 'rgba(168, 85, 247, 0.12)';
-      ctx!.strokeStyle = 'rgba(168, 85, 247, 0.25)';
-      ctx!.lineWidth = 0.5;
+      // Create map
+      const map = L.map(container, {
+        center: [20, 0],
+        zoom: 2,
+        zoomControl: false,
+        attributionControl: false,
+        scrollWheelZoom: false,
+        dragging: false,
+        touchZoom: false,
+        doubleClickZoom: false,
+        boxZoom: false,
+        keyboard: false,
+      });
 
-      // Helper to convert lat/lon to canvas coords
-      function toXY(lat: number, lon: number): [number, number] {
-        return [(lon + 180) / 360 * w, h / 2 - (lat / 90) * (h / 2)];
+      // Use CartoDB dark tiles — load from CDN
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd',
+        maxZoom: 6,
+      }).addTo(map);
+
+      mapRef.current = map;
+
+      // ISS marker — purple glowing dot
+      const icon = L.divIcon({
+        className: '',
+        html: '<div style="width:14px;height:14px;border-radius:50%;background:#a855f7;box-shadow:0 0 8px 4px rgba(168,85,247,0.7),0 0 20px 8px rgba(168,85,247,0.3);"></div>',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+      });
+      markerRef.current = L.marker([0, 0], { icon }).addTo(map);
+
+      // Move to ISS position if we already have data
+      if (issRef.current) {
+        const { latitude, longitude } = issRef.current;
+        markerRef.current.setLatLng([latitude, longitude]);
+        map.setView([latitude, longitude], 2);
       }
 
-      // Simple continent rectangles (approximate)
-      const continents = [
-        // North America
-        [{ lat: 50, lon: -130 }, { lat: 50, lon: -60 }, { lat: 25, lon: -80 }, { lat: 15, lon: -100 }, { lat: 30, lon: -120 }],
-        // South America
-        [{ lat: 10, lon: -80 }, { lat: 10, lon: -35 }, { lat: -5, lon: -35 }, { lat: -35, lon: -55 }, { lat: -55, lon: -70 }, { lat: -20, lon: -70 }],
-        // Europe
-        [{ lat: 55, lon: -10 }, { lat: 60, lon: 40 }, { lat: 45, lon: 30 }, { lat: 35, lon: -10 }],
-        // Africa
-        [{ lat: 35, lon: -15 }, { lat: 35, lon: 45 }, { lat: 10, lon: 50 }, { lat: -35, lon: 30 }, { lat: -35, lon: 15 }, { lat: 5, lon: -15 }],
-        // Asia
-        [{ lat: 60, lon: 40 }, { lat: 65, lon: 180 }, { lat: 35, lon: 140 }, { lat: 10, lon: 105 }, { lat: 25, lon: 60 }, { lat: 45, lon: 50 }],
-        // Australia
-        [{ lat: -10, lon: 115 }, { lat: -10, lon: 155 }, { lat: -40, lon: 150 }, { lat: -35, lon: 115 }],
-      ];
-
-      for (const cont of continents) {
-        ctx!.beginPath();
-        const [sx, sy] = toXY(cont[0].lat, cont[0].lon);
-        ctx!.moveTo(sx, sy);
-        for (let i = 1; i < cont.length; i++) {
-          const [cx, cy] = toXY(cont[i].lat, cont[i].lon);
-          ctx!.lineTo(cx, cy);
-        }
-        ctx!.closePath();
-        ctx!.fill();
-        ctx!.stroke();
+      // Invalidate size repeatedly to ensure tiles fully load
+      for (const delay of [100, 300, 600, 1000, 2000]) {
+        setTimeout(() => {
+          if (!destroyed && mapRef.current) {
+            mapRef.current.invalidateSize();
+          }
+        }, delay);
       }
-
-      // ISS position
-      const data = issRef.current;
-      if (data) {
-        const [ix, iy] = toXY(data.latitude, data.longitude);
-
-        // Add to trail
-        trailPoints.push({ x: ix, y: iy, age: 0 });
-        if (trailPoints.length > 100) trailPoints.shift();
-
-        // Draw trail
-        for (let i = 0; i < trailPoints.length; i++) {
-          const p = trailPoints[i];
-          p.age += 0.01;
-          const alpha = Math.max(0, 1 - p.age);
-          ctx!.beginPath();
-          ctx!.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
-          ctx!.fillStyle = `rgba(168, 85, 247, ${alpha * 0.4})`;
-          ctx!.fill();
-        }
-
-        // ISS dot with glow
-        ctx!.beginPath();
-        ctx!.arc(ix, iy, 8, 0, Math.PI * 2);
-        ctx!.fillStyle = 'rgba(168, 85, 247, 0.2)';
-        ctx!.fill();
-
-        ctx!.beginPath();
-        ctx!.arc(ix, iy, 5, 0, Math.PI * 2);
-        ctx!.fillStyle = '#a855f7';
-        ctx!.shadowColor = '#a855f7';
-        ctx!.shadowBlur = 15;
-        ctx!.fill();
-        ctx!.shadowBlur = 0;
-
-        // Label
-        ctx!.font = '10px monospace';
-        ctx!.fillStyle = '#a855f7';
-        ctx!.fillText('ISS', ix + 10, iy - 5);
-      }
-
-      animId = requestAnimationFrame(draw);
     }
 
-    // Set canvas size
-    const parent = canvas.parentElement;
-    if (parent) {
-      canvas.width = parent.clientWidth;
-      canvas.height = parent.clientHeight;
-    }
-
-    draw();
-
-    const resizeObserver = new ResizeObserver(() => {
-      const parent = canvas!.parentElement;
-      if (parent) {
-        canvas!.width = parent.clientWidth;
-        canvas!.height = parent.clientHeight;
-      }
-    });
-    if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
+    tryInitMap();
 
     return () => {
-      cancelAnimationFrame(animId);
-      resizeObserver.disconnect();
+      destroyed = true;
+      clearTimeout(retryTimer);
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        markerRef.current = null;
+      }
     };
   }, []);
+
+  // Update marker position when ISS data changes
+  useEffect(() => {
+    if (!issData || !mapRef.current || !markerRef.current) return;
+    markerRef.current.setLatLng([issData.latitude, issData.longitude]);
+    mapRef.current.panTo([issData.latitude, issData.longitude], {
+      animate: true,
+      duration: 1,
+    });
+  }, [issData]);
 
   return (
     <div style={{
@@ -189,39 +153,35 @@ export default function ISSTracker() {
       flexDirection: 'column',
       border: '1px solid rgba(168,85,247,0.3)',
       borderRadius: 6,
-      background: 'rgba(0,0,0,0.4)',
+      background: '#0a0e17',
       overflow: 'hidden',
     }}>
       {/* Stats row */}
       <div style={{ display: 'flex', gap: 24, padding: '12px 16px', borderBottom: '1px solid rgba(168,85,247,0.15)' }}>
         {issData ? (
           <>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ color: 'rgba(168,85,247,0.6)', fontSize: 9, letterSpacing: 2, fontFamily: 'ui-monospace, monospace' }}>LATITUDE</span>
-              <span style={{ color: '#c4b5fd', fontSize: 13, fontFamily: 'ui-monospace, monospace' }}>{issData.latitude.toFixed(4)}°</span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ color: 'rgba(168,85,247,0.6)', fontSize: 9, letterSpacing: 2, fontFamily: 'ui-monospace, monospace' }}>LONGITUDE</span>
-              <span style={{ color: '#c4b5fd', fontSize: 13, fontFamily: 'ui-monospace, monospace' }}>{issData.longitude.toFixed(4)}°</span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ color: 'rgba(168,85,247,0.6)', fontSize: 9, letterSpacing: 2, fontFamily: 'ui-monospace, monospace' }}>ALTITUDE</span>
-              <span style={{ color: '#c4b5fd', fontSize: 13, fontFamily: 'ui-monospace, monospace' }}>{issData.altitude} km</span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ color: 'rgba(168,85,247,0.6)', fontSize: 9, letterSpacing: 2, fontFamily: 'ui-monospace, monospace' }}>VELOCITY</span>
-              <span style={{ color: '#c4b5fd', fontSize: 13, fontFamily: 'ui-monospace, monospace' }}>{issData.velocity.toLocaleString()} km/h</span>
-            </div>
+            {[
+              { label: 'LATITUDE', value: `${issData.latitude.toFixed(4)}°` },
+              { label: 'LONGITUDE', value: `${issData.longitude.toFixed(4)}°` },
+              { label: 'ALTITUDE', value: `${issData.altitude} km` },
+              { label: 'VELOCITY', value: `${issData.velocity.toLocaleString()} km/h` },
+            ].map((s) => (
+              <div key={s.label} style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ color: 'rgba(168,85,247,0.6)', fontSize: 9, letterSpacing: 2, fontFamily: 'ui-monospace, monospace' }}>{s.label}</span>
+                <span style={{ color: '#c4b5fd', fontSize: 13, fontFamily: 'ui-monospace, monospace' }}>{s.value}</span>
+              </div>
+            ))}
           </>
         ) : (
           <span style={{ color: '#a855f7', fontSize: 11, letterSpacing: 3, fontFamily: 'ui-monospace, monospace' }}>ACQUIRING SIGNAL...</span>
         )}
       </div>
 
-      {/* Canvas map */}
-      <div style={{ width: '100%', height: 300 }}>
-        <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
-      </div>
+      {/* Map container */}
+      <div
+        ref={mapContainerRef}
+        style={{ width: '100%', height: 350, background: '#0a0e17' }}
+      />
     </div>
   );
 }
