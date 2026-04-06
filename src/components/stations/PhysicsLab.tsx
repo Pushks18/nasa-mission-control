@@ -62,10 +62,39 @@ function Readout({ label, value, unit }: ReadoutProps) {
 }
 
 function EquationRef({ latex, description }: { latex: string; description: string }) {
-  const html = katex.renderToString(latex, { throwOnError: false, displayMode: true });
+  let html: string;
+  let renderOk = true;
+  try {
+    html = katex.renderToString(latex, { throwOnError: false, displayMode: true });
+    // KaTeX returns a string even on soft errors — check for actual rendered output
+    if (!html || html.includes('katex-error')) renderOk = false;
+  } catch {
+    html = '';
+    renderOk = false;
+  }
+
   return (
     <div style={{ borderTop: '1px solid rgba(239,68,68,0.2)', paddingTop: 12, marginTop: 16 }}>
-      <div dangerouslySetInnerHTML={{ __html: html }} />
+      {renderOk ? (
+        <div
+          dangerouslySetInnerHTML={{ __html: html }}
+          style={{ fontSize: 20, textAlign: 'center', padding: '8px 0' }}
+        />
+      ) : (
+        <div style={{
+          fontFamily: 'ui-monospace, "Cascadia Code", "Fira Code", monospace',
+          fontSize: 16,
+          textAlign: 'center',
+          color: '#fca5a5',
+          background: 'rgba(239,68,68,0.08)',
+          borderRadius: 4,
+          padding: '10px 8px',
+          letterSpacing: 0.5,
+          overflowX: 'auto',
+        }}>
+          {latex}
+        </div>
+      )}
       <p style={{ color: '#6b7280', fontSize: 10, textAlign: 'center', marginTop: 4 }}>{description}</p>
     </div>
   );
