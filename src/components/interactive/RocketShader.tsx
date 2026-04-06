@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 const vertexShader = `
@@ -16,6 +16,9 @@ const fragmentShader = `
   uniform float uPropellantFraction;
   uniform float uDeltaV;
   uniform float uTime;
+  uniform float uCamRotX;
+  uniform float uCamRotY;
+  uniform float uCamDist;
 
   #define PI 3.1415926535
 
@@ -104,6 +107,19 @@ const fragmentShader = `
   void main() {
     vec2 uv = (vUv - 0.5) * 2.0;
     uv.x *= uResolution.x / uResolution.y;
+
+    // Apply camera rotation as a 2D view offset + slight perspective tilt
+    float cosY = cos(uCamRotY);
+    float sinY = sin(uCamRotY);
+    float cosX = cos(uCamRotX - 0.15); // offset from default
+    vec2 rotatedUv = vec2(
+      uv.x * cosY - uv.y * sinY * 0.15,
+      uv.y * (1.0 + cosX * 0.1) + uv.x * sinY * 0.15
+    );
+    // Scale by zoom (default uCamDist=3.0 maps to 1.0 scale)
+    float zoomScale = 3.0 / uCamDist;
+    rotatedUv *= zoomScale;
+    uv = rotatedUv;
 
     vec3 col = vec3(0.0);
 
@@ -247,6 +263,11 @@ export default function RocketShader({ exhaustVelocity, propellantFraction, delt
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const animFrameRef = useRef<number>(0);
 
+  const [isDragging, setIsDragging] = useState(false);
+  const [rotation, setRotation] = useState({ x: 0.15, y: 0 });
+  const [zoom, setZoom] = useState(3.0);
+  const lastMouse = useRef({ x: 0, y: 0 });
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -275,6 +296,9 @@ export default function RocketShader({ exhaustVelocity, propellantFraction, delt
         uExhaustVelocity: { value: exhaustVelocity },
         uPropellantFraction: { value: propellantFraction },
         uDeltaV: { value: deltaV },
+        uCamRotX: { value: 0.15 },
+        uCamRotY: { value: 0 },
+        uCamDist: { value: 3.0 },
       },
       vertexShader,
       fragmentShader,
@@ -321,11 +345,61 @@ export default function RocketShader({ exhaustVelocity, propellantFraction, delt
     }
   }, [deltaV]);
 
+  useEffect(() => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uCamRotX.value = rotation.x;
+      materialRef.current.uniforms.uCamRotY.value = rotation.y;
+    }
+  }, [rotation]);
+
+  useEffect(() => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uCamDist.value = zoom;
+    }
+  }, [zoom]);
+
   return (
-    <div ref={containerRef} style={{
-      width: '100%', height: '100%', minHeight: 350,
-      borderRadius: 6, overflow: 'hidden',
-      border: '1px solid rgba(239,68,68,0.15)',
-    }} />
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}>
+      <div
+        ref={containerRef}
+        onMouseDown={(e) => { setIsDragging(true); lastMouse.current = { x: e.clientX, y: e.clientY }; }}
+        onMouseMove={(e) => {
+          if (!isDragging) return;
+          const dx = (e.clientX - lastMouse.current.x) * 0.005;
+          const dy = (e.clientY - lastMouse.current.y) * 0.005;
+          setRotation(prev => ({
+            x: Math.max(-0.8, Math.min(0.8, prev.x + dy)),
+            y: prev.y + dx,
+          }));
+          lastMouse.current = { x: e.clientX, y: e.clientY };
+        }}
+        onMouseUp={() => setIsDragging(false)}
+        onMouseLeave={() => setIsDragging(false)}
+        onWheel={(e) => {
+          e.preventDefault();
+          setZoom(prev => Math.max(1.5, Math.min(6, prev + e.deltaY * 0.005)));
+        }}
+        style={{
+          width: '100%',
+          flex: 1,
+          minHeight: 350,
+          borderRadius: 6,
+          overflow: 'hidden',
+          border: '1px solid rgba(239,68,68,0.15)',
+          cursor: isDragging ? 'grabbing' : 'grab',
+        }}
+      />
+      <p style={{
+        color: '#6b7280',
+        fontSize: 10,
+        textAlign: 'center',
+        marginTop: 6,
+        marginBottom: 0,
+        fontFamily: 'ui-monospace, monospace',
+        letterSpacing: 1,
+      }}>
+        Click and drag to rotate &bull; Scroll to zoom
+      </p>
+    </div>
   );
 }
