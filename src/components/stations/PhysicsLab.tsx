@@ -61,41 +61,49 @@ function Readout({ label, value, unit }: ReadoutProps) {
 }
 
 function EquationRef({ latex, description }: { latex: string; description: string }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [rendered, setRendered] = useState(false);
+  const [html, setHtml] = useState<string>('');
 
   useEffect(() => {
-    // Dynamically import katex at runtime in the browser
+    let cancelled = false;
     import('katex').then((mod) => {
-      const renderToString = mod.default?.renderToString || mod.renderToString;
-      if (renderToString && containerRef.current) {
+      if (cancelled) return;
+      const renderToString = (mod as any).default?.renderToString || (mod as any).renderToString;
+      if (renderToString) {
         try {
-          containerRef.current.innerHTML = renderToString(latex, {
-            throwOnError: false,
-            displayMode: true,
-          });
-          setRendered(true);
+          const out = renderToString(latex, { throwOnError: false, displayMode: true });
+          setHtml(out);
         } catch {
-          // leave fallback
+          setHtml('');
         }
       }
-    }).catch(() => {
-      // leave fallback
-    });
+    }).catch(() => {});
+    return () => { cancelled = true; };
   }, [latex]);
 
   return (
     <div style={{ borderTop: '1px solid rgba(239,68,68,0.2)', paddingTop: 12, marginTop: 16 }}>
-      <div
-        ref={containerRef}
-        style={{ fontSize: 22, textAlign: 'center', padding: '12px 0', minHeight: 40 }}
-      >
-        {!rendered && (
-          <span style={{ color: '#fbbf24', fontStyle: 'italic', fontFamily: 'Georgia, serif' }}>
-            Loading equation...
-          </span>
-        )}
-      </div>
+      {html ? (
+        <div
+          key={latex}
+          dangerouslySetInnerHTML={{ __html: html }}
+          style={{ fontSize: 22, textAlign: 'center', padding: '12px 0' }}
+        />
+      ) : (
+        <div
+          key={latex + '-loading'}
+          style={{
+            fontSize: 14,
+            textAlign: 'center',
+            padding: '12px 0',
+            color: '#fbbf24',
+            fontStyle: 'italic',
+            fontFamily: 'Georgia, serif',
+            minHeight: 40,
+          }}
+        >
+          Loading equation...
+        </div>
+      )}
       <p style={{ color: '#6b7280', fontSize: 10, textAlign: 'center', marginTop: 4 }}>{description}</p>
     </div>
   );
