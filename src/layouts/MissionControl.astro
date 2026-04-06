@@ -69,13 +69,13 @@ const rightPanels = [
   <div class="relative z-10 flex flex-col h-full">
 
     <!-- Command Palette React island (CMD+K) -->
-    <CommandPalette client:load />
+    <CommandPalette client:idle />
 
     <!-- Top status bar -->
     <StatusBar />
 
     <!-- Live status bar data island (writes into StatusBar DOM elements) -->
-    <StatusBarLive client:load />
+    <StatusBarLive client:idle />
 
     <!-- Central 3-column grid -->
     <div class="grid grid-cols-1 md:grid-cols-[200px_1fr_200px] flex-1 overflow-hidden">
@@ -136,14 +136,14 @@ const rightPanels = [
     <!-- Live station overlay container -->
     <div id="live-station-container" class="hidden fixed inset-0 z-20 pointer-events-none">
       <div class="absolute pointer-events-auto p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
-        <LiveDataStation client:load />
+        <LiveDataStation client:idle />
       </div>
     </div>
 
     <!-- Gallery station overlay container -->
     <div id="gallery-station-container" class="hidden fixed inset-0 z-20 pointer-events-none">
       <div class="absolute pointer-events-auto p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
-        <GalleryStation client:load />
+        <GalleryStation client:idle />
       </div>
     </div>
 
@@ -157,7 +157,7 @@ const rightPanels = [
   </div>
 
   <!-- TARS chatbot widget -->
-  <TarsWidget client:load />
+  <TarsWidget client:idle />
 
   <!-- Slot for additional page content (scripts, modals, etc.) -->
   <slot />
