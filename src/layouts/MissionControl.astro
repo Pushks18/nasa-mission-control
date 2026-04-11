@@ -7,7 +7,6 @@ import InstrumentPanel from '../components/shell/InstrumentPanel.astro';
 import FunctionKeyBar from '../components/shell/FunctionKeyBar.astro';
 import Viewport from '../components/shell/Viewport.astro';
 import Starfield from '../components/shell/Starfield.tsx';
-import CommandPalette from '../components/navigation/CommandPalette.tsx';
 import LiveDataStation from '../components/stations/LiveDataStation.tsx';
 import GalleryStation from '../components/stations/GalleryStation.tsx';
 import PhysicsLab from '../components/stations/PhysicsLab.tsx';
@@ -42,7 +41,6 @@ const rightPanels = [
   <meta property="og:description" content="An immersive interactive experience exploring NASA missions, astronauts, physics, and the future of space exploration." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0a0e17" />
-  <link rel="stylesheet" href="/katex.min.css" />
 </head>
 
 <body class="scanlines font-mono bg-hud-bg text-gray-200 h-screen flex flex-col overflow-hidden">
@@ -66,9 +64,6 @@ const rightPanels = [
 
   <!-- Main UI wrapper (above starfield) -->
   <div class="relative z-10 flex flex-col h-full">
-
-    <!-- Command Palette React island (CMD+K) -->
-    <CommandPalette client:idle />
 
     <!-- Top status bar -->
     <StatusBar />

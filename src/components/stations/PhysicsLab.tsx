@@ -1,6 +1,5 @@
 // PhysicsLab.tsx — Interactive Physics Lab with 5 simulators (React island)
-import { useState, useEffect, useRef } from 'react';
-import 'katex/dist/katex.min.css';
+import { useState, useRef } from 'react';
 import BlackHoleShader from '../interactive/BlackHoleShader';
 import OrbitalShader from '../interactive/OrbitalShader';
 import RocketShader from '../interactive/RocketShader';
@@ -60,50 +59,21 @@ function Readout({ label, value, unit }: ReadoutProps) {
   );
 }
 
-function EquationRef({ latex, description }: { latex: string; description: string }) {
-  const [html, setHtml] = useState<string>('');
+function Frac({ n, d }: { n: React.ReactNode; d: React.ReactNode }) {
+  return (
+    <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', verticalAlign: 'middle', margin: '0 3px', fontSize: '0.82em' }}>
+      <span style={{ borderBottom: '1.5px solid #e5e7eb', padding: '1px 4px', lineHeight: 1.4 }}>{n}</span>
+      <span style={{ padding: '1px 4px', lineHeight: 1.4 }}>{d}</span>
+    </span>
+  );
+}
 
-  useEffect(() => {
-    let cancelled = false;
-    import('katex').then((mod) => {
-      if (cancelled) return;
-      const renderToString = (mod as any).default?.renderToString || (mod as any).renderToString;
-      if (renderToString) {
-        try {
-          const out = renderToString(latex, { throwOnError: false, displayMode: true });
-          setHtml(out);
-        } catch {
-          setHtml('');
-        }
-      }
-    }).catch(() => {});
-    return () => { cancelled = true; };
-  }, [latex]);
-
+function EqBox({ children, description }: { children: React.ReactNode; description: string }) {
   return (
     <div style={{ borderTop: '1px solid rgba(239,68,68,0.2)', paddingTop: 12, marginTop: 16 }}>
-      {html ? (
-        <div
-          key={latex}
-          dangerouslySetInnerHTML={{ __html: html }}
-          style={{ fontSize: 22, textAlign: 'center', padding: '12px 0' }}
-        />
-      ) : (
-        <div
-          key={latex + '-loading'}
-          style={{
-            fontSize: 14,
-            textAlign: 'center',
-            padding: '12px 0',
-            color: '#fbbf24',
-            fontStyle: 'italic',
-            fontFamily: 'Georgia, serif',
-            minHeight: 40,
-          }}
-        >
-          Loading equation...
-        </div>
-      )}
+      <div style={{ fontSize: 22, textAlign: 'center', padding: '12px 8px', color: '#e5e7eb', fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic', lineHeight: 2.8 }}>
+        {children}
+      </div>
       <p style={{ color: '#6b7280', fontSize: 10, textAlign: 'center', marginTop: 4 }}>{description}</p>
     </div>
   );
@@ -143,7 +113,11 @@ function OrbitalControls() {
       </div>
     ),
     scene: null,
-    equation: <EquationRef latex="T^2 = \\frac{4\\pi^2}{GM} a^3" description="Kepler's Third Law — Orbital period squared is proportional to semi-major axis cubed" />,
+    equation: (
+      <EqBox description="Kepler's Third Law — Orbital period squared is proportional to semi-major axis cubed">
+        T² = <Frac n={<>4π²</>} d="GM" /> a³
+      </EqBox>
+    ),
   };
 }
 
@@ -187,7 +161,11 @@ function RocketControls() {
       </div>
     ),
     scene: null,
-    equation: <EquationRef latex="\\Delta v = v_e \\ln\\frac{m_0}{m_f}" description="Tsiolkovsky Rocket Equation — The fundamental equation of rocket propulsion" />,
+    equation: (
+      <EqBox description="Tsiolkovsky Rocket Equation — The fundamental equation of rocket propulsion">
+        Δv = v<sub>e</sub> ln <Frac n={<>m<sub>0</sub></>} d={<>m<sub>f</sub></>} />
+      </EqBox>
+    ),
   };
 }
 
@@ -222,7 +200,11 @@ function BlackHoleControls() {
       </div>
     ),
     scene: null,
-    equation: <EquationRef latex="r_s = \\frac{2GM}{c^2}" description="Schwarzschild Radius — The boundary of a non-rotating black hole" />,
+    equation: (
+      <EqBox description="Schwarzschild Radius — The boundary of a non-rotating black hole">
+        r<sub>s</sub> = <Frac n="2GM" d={<>c²</>} />
+      </EqBox>
+    ),
   };
 }
 
@@ -260,7 +242,11 @@ function TransferControls() {
       </div>
     ),
     scene: null,
-    equation: <EquationRef latex="\\Delta v = \\sqrt{\\frac{\\mu}{r_1}}\\left(\\sqrt{\\frac{2r_2}{r_1+r_2}}-1\\right)" description="Hohmann Transfer — The most fuel-efficient two-impulse orbital transfer" />,
+    equation: (
+      <EqBox description="Hohmann Transfer — The most fuel-efficient two-impulse orbital transfer">
+        Δv = √<Frac n="μ" d={<>r<sub>1</sub></>} /> ·(√<Frac n={<>2r<sub>2</sub></>} d={<>r<sub>1</sub>+r<sub>2</sub></>} /> − 1)
+      </EqBox>
+    ),
   };
 }
 
@@ -306,7 +292,11 @@ function Emc2Controls() {
       </div>
     ),
     scene: null,
-    equation: <EquationRef latex="E = mc^2" description="Mass-Energy Equivalence — Einstein's most famous equation" />,
+    equation: (
+      <EqBox description="Mass-Energy Equivalence — Einstein's most famous equation">
+        E = mc²
+      </EqBox>
+    ),
   };
 }
 

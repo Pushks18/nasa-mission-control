@@ -240,13 +240,6 @@ export function initNavigation(): void {
       }
     }
 
-    // CMD+K / Ctrl+K → toggle command palette
-    if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
-      e.preventDefault();
-      window.dispatchEvent(new CustomEvent('toggle-command-palette'));
-      return;
-    }
-
     // Escape → deactivate current station
     if (e.key === 'Escape') {
       deactivateStation();
