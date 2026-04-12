@@ -13,6 +13,7 @@ import PhysicsLab from '../components/stations/PhysicsLab.tsx';
 import StatusBarLive from '../components/live/StatusBarLive.tsx';
 import TarsWidget from '../components/tars/TarsWidget.tsx';
 import BootSequence from '../components/shell/BootSequence.tsx';
+import Analytics from '@vercel/analytics/astro';
 
 const leftPanels = [
   { id: 'missions', label: 'MISSIONS',  fkey: '1', color: '#4ade80', line1: 'Mercury → Artemis', line2: '92 missions archived' },
@@ -150,6 +151,9 @@ const rightPanels = [
 
   <!-- TARS chatbot widget -->
   <TarsWidget client:idle />
+
+  <!-- Vercel Analytics -->
+  <Analytics />
 
   <!-- Slot for additional page content (scripts, modals, etc.) -->
   <slot />
