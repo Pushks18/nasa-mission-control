@@ -1,9 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 128 128">
-    <path d="M50.4 78.5a75.1 75.1 0 0 0-28.5 6.9l24.2-65.7c.7-2 1.9-3.2 3.4-3.2h29c1.5 0 2.7 1.2 3.4 3.2l24.2 65.7s-11.6-7-28.5-7L67 45.5c-.4-1.7-1.6-2.8-2.9-2.8-1.3 0-2.5 1.1-2.9 2.7L50.4 78.5Zm-1.1 28.2Zm-4.2-20.2c-2 6.6-.6 15.8 4.2 20.2a17.5 17.5 0 0 1 .2-.7 5.5 5.5 0 0 1 5.7-4.5c2.8.1 4.3 1.5 4.7 4.7.2 1.1.2 2.3.2 3.5v.4c0 2.7.7 5.2 2.2 7.4a13 13 0 0 0 5.7 4.9v-.3l-.2-.3c-1.8-5.6-.5-9.5 4.4-12.8l1.5-1a73 73 0 0 0 3.2-2.2 16 16 0 0 0 6.8-11.4c.3-2 .1-4-.6-6l-.8.6-1.6 1a37 37 0 0 1-22.4 2.7c-5-.7-9.7-2-13.2-6.2Z" />
-    <style>
-        path { fill: #000; }
-        @media (prefers-color-scheme: dark) {
-            path { fill: #FFF; }
-        }
-    </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Dark space background -->
+  <rect width="32" height="32" rx="6" fill="#0a0e17"/>
+
+  <!-- Subtle star dots -->
+  <circle cx="5"  cy="5"  r="0.5" fill="#ffffff" opacity="0.6"/>
+  <circle cx="27" cy="8"  r="0.4" fill="#ffffff" opacity="0.5"/>
+  <circle cx="4"  cy="22" r="0.4" fill="#ffffff" opacity="0.4"/>
+  <circle cx="28" cy="20" r="0.5" fill="#ffffff" opacity="0.5"/>
+  <circle cx="9"  cy="27" r="0.3" fill="#ffffff" opacity="0.4"/>
+
+  <!-- Engine glow halo -->
+  <ellipse cx="16" cy="26.5" rx="5" ry="2.5" fill="#f59e0b" opacity="0.18"/>
+
+  <!-- Flame — outer -->
+  <path d="M13.2 24.5 Q14.2 30 16 27.5 Q17.8 30 18.8 24.5 Q17.2 26.5 16 25.8 Q14.8 26.5 13.2 24.5Z"
+        fill="#ef4444" opacity="0.95"/>
+  <!-- Flame — mid -->
+  <path d="M14.2 24.5 Q15 28 16 26.5 Q17 28 17.8 24.5 Q16.6 25.8 16 25.2 Q15.4 25.8 14.2 24.5Z"
+        fill="#f97316"/>
+  <!-- Flame — core -->
+  <path d="M14.8 24.5 Q15.4 27 16 26 Q16.6 27 17.2 24.5 Q16.4 25.4 16 25 Q15.6 25.4 14.8 24.5Z"
+        fill="#fbbf24"/>
+
+  <!-- Rocket body -->
+  <path d="M16 3.5 C13 7 11.5 12.5 11.5 18.5 L20.5 18.5 C20.5 12.5 19 7 16 3.5Z"
+        fill="#e2e8f0"/>
+
+  <!-- Nose cone accent -->
+  <path d="M16 3.5 C14.2 5.5 13 8 12.5 10.5 L19.5 10.5 C19 8 17.8 5.5 16 3.5Z"
+        fill="#f59e0b"/>
+
+  <!-- Center accent stripe -->
+  <rect x="14.8" y="10.5" width="2.4" height="8" rx="0.5" fill="#60a5fa" opacity="0.65"/>
+
+  <!-- Porthole outer ring -->
+  <circle cx="16" cy="13.5" r="2.4" fill="#1e293b" stroke="#60a5fa" stroke-width="0.6"/>
+  <!-- Porthole glass -->
+  <circle cx="16" cy="13.5" r="1.6" fill="#0f172a"/>
+  <circle cx="16" cy="13.5" r="1.6" fill="url(#glow)" opacity="0.9"/>
+  <!-- Porthole glint -->
+  <circle cx="15.2" cy="12.8" r="0.45" fill="#bae6fd" opacity="0.8"/>
+
+  <!-- Left fin -->
+  <path d="M11.5 18.5 L7.5 23.5 L11.5 21.5 Z" fill="#f59e0b"/>
+  <!-- Left fin shadow -->
+  <path d="M11.5 18.5 L7.5 23.5 L9.5 22 Z" fill="#d97706" opacity="0.5"/>
+
+  <!-- Right fin -->
+  <path d="M20.5 18.5 L24.5 23.5 L20.5 21.5 Z" fill="#f59e0b"/>
+  <!-- Right fin shadow -->
+  <path d="M20.5 18.5 L24.5 23.5 L22.5 22 Z" fill="#d97706" opacity="0.5"/>
+
+  <!-- Body base / skirt -->
+  <path d="M11.5 18.5 L20.5 18.5 L19.8 21.5 L12.2 21.5 Z" fill="#cbd5e1"/>
+  <path d="M11.5 18.5 L20.5 18.5 L20 20 L12 20 Z" fill="#e2e8f0"/>
+
+  <!-- Nozzle bell -->
+  <path d="M13 21.5 L12.2 24.5 L19.8 24.5 L19 21.5 Z" fill="#94a3b8"/>
+  <path d="M13 21.5 L19 21.5 L19.3 22.5 L12.7 22.5 Z" fill="#64748b"/>
+  <!-- Nozzle rim -->
+  <path d="M12.2 24.5 L19.8 24.5 L19.4 25.2 L12.6 25.2 Z" fill="#475569"/>
+
+  <defs>
+    <radialGradient id="glow" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#1e40af" stop-opacity="0.4"/>
+    </radialGradient>
+  </defs>
 </svg>
