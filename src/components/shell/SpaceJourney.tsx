@@ -177,6 +177,7 @@ export default function SpaceJourney() {
 
   const [scrollY, setScrollY] = useState(0);
   const [viewportH, setViewportH] = useState(800);
+  const [viewportW, setViewportW] = useState(1200);
 
   // ── Scroll handler ──────────────────────────────────────────────────────
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
@@ -203,6 +204,7 @@ export default function SpaceJourney() {
     canvas.width = width;
     canvas.height = height;
     setViewportH(height);
+    setViewportW(width);
 
     // Initialize 300 stars
     const stars: Star[] = [];
@@ -265,6 +267,7 @@ export default function SpaceJourney() {
       canvas.width = width;
       canvas.height = height;
       setViewportH(height);
+      setViewportW(width);
     }
 
     window.addEventListener('resize', handleResize);
@@ -276,6 +279,7 @@ export default function SpaceJourney() {
   }, []);
 
   // ── Derived values ──────────────────────────────────────────────────────
+  const isMobile = viewportW < 640;
   // Total scroll height: hero + eras + end CTA padding — scales with viewport
   const totalHeight = Math.max(SCROLL_HEIGHT, viewportH + 120 + ERAS.length * 1000 + 800);
   const maxScroll = totalHeight - viewportH;
@@ -342,8 +346,8 @@ export default function SpaceJourney() {
         >
           <div
             style={{
-              fontSize: 48,
-              letterSpacing: 14,
+              fontSize: isMobile ? 32 : 48,
+              letterSpacing: isMobile ? 8 : 14,
               color: '#f59e0b',
               fontWeight: 'bold',
               fontFamily: 'ui-monospace, monospace',
@@ -353,14 +357,14 @@ export default function SpaceJourney() {
           </div>
           <div
             style={{
-              fontSize: 16,
-              letterSpacing: 8,
+              fontSize: isMobile ? 11 : 16,
+              letterSpacing: isMobile ? 4 : 8,
               color: '#e5e7eb',
               marginTop: 8,
               fontFamily: 'ui-monospace, monospace',
             }}
           >
-            {'M I S S I O N \u00A0 C O N T R O L'}
+            {isMobile ? 'MISSION CONTROL' : 'M I S S I O N \u00A0 C O N T R O L'}
           </div>
           <div style={{ fontSize: 14, color: '#f59e0b', marginTop: 20 }}>
             WELCOME, COMMANDER
@@ -373,9 +377,9 @@ export default function SpaceJourney() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
+              gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)',
               gap: 6,
-              maxWidth: 380,
+              maxWidth: isMobile ? 280 : 380,
               width: '100%',
               marginTop: 20,
               padding: '0 16px',
@@ -497,8 +501,8 @@ export default function SpaceJourney() {
                 <div
                   style={{
                     color: era.color,
-                    fontSize: 32,
-                    letterSpacing: 10,
+                    fontSize: isMobile ? 20 : 32,
+                    letterSpacing: isMobile ? 4 : 10,
                     fontWeight: 'bold',
                     fontFamily: 'ui-monospace, monospace',
                   }}

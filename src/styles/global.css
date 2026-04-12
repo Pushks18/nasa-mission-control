@@ -157,9 +157,36 @@ body {
   font-size: 1rem !important;
 }
 
-@media (max-width: 768px) {
+/* ============================================================
+   Station overlay inner — responsive positioning
+   Desktop: account for 200px side panels on each side
+   Mobile: full width, no side panels
+   ============================================================ */
+.station-overlay-inner {
+  position: absolute;
+  padding: 1rem;
+  overflow-y: auto;
+  top: 40px;
+  left: 202px;
+  right: 202px;
+  bottom: 32px;
+}
+
+@media (max-width: 767px) {
+  html, body {
+    overflow-x: hidden;
+  }
+
   body {
-    overflow: auto;
+    overflow-y: auto;
+  }
+
+  .station-overlay-inner {
+    left: 0;
+    right: 0;
+    top: 36px;
+    bottom: 44px;
+    padding: 0.5rem;
   }
 
   .mobile-drawer {
@@ -168,12 +195,12 @@ body {
     left: 0;
     right: 0;
     z-index: 50;
-    background: rgba(10, 14, 23, 0.95);
+    background: rgba(10, 14, 23, 0.97);
     border-top: 1px solid rgba(74, 222, 128, 0.2);
     backdrop-filter: blur(8px);
-    transform: translateY(calc(100% - 44px));
+    transform: translateY(calc(100% - 48px));
     transition: transform 0.3s ease;
-    max-height: 60vh;
+    max-height: 65vh;
     overflow-y: auto;
   }
 
@@ -185,15 +212,25 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 44px;
+    gap: 10px;
+    height: 48px;
     cursor: pointer;
   }
 
   .mobile-drawer-handle::before {
     content: '';
-    width: 32px;
-    height: 4px;
-    background: rgba(74, 222, 128, 0.3);
+    width: 28px;
+    height: 3px;
+    background: rgba(74, 222, 128, 0.35);
     border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .mobile-drawer-handle::after {
+    content: 'STATIONS';
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: rgba(74, 222, 128, 0.5);
+    font-family: inherit;
   }
 }

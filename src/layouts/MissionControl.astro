@@ -107,8 +107,8 @@ const rightPanels = [
 
     </div>
 
-    <!-- Mobile drawer (visible only on mobile) -->
-    <div class="md:hidden mobile-drawer" id="mobile-drawer">
+    <!-- Mobile drawer (tablet only — hidden on phone, function key bar handles mobile nav) -->
+    <div class="hidden sm:block md:hidden mobile-drawer" id="mobile-drawer">
       <div class="mobile-drawer-handle" id="mobile-drawer-handle"></div>
       <div class="grid grid-cols-2 gap-1 p-2">
         {[...leftPanels, ...rightPanels].map((p) => (
@@ -131,19 +131,19 @@ const rightPanels = [
 
   <!-- Station overlay containers (direct body children so they stack above main UI) -->
   <div id="live-station-container" class="fixed inset-0" style="visibility:hidden;opacity:0;z-index:5;pointer-events:none;">
-    <div class="absolute p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
+    <div class="station-overlay-inner">
       <LiveDataStation client:load />
     </div>
   </div>
 
   <div id="gallery-station-container" class="fixed inset-0" style="visibility:hidden;opacity:0;z-index:5;pointer-events:none;">
-    <div class="absolute p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
+    <div class="station-overlay-inner">
       <GalleryStation client:idle />
     </div>
   </div>
 
   <div id="physics-station-container" class="fixed inset-0" style="visibility:hidden;opacity:0;z-index:5;pointer-events:none;">
-    <div class="absolute p-4 overflow-y-auto" style="top: 40px; left: 202px; right: 202px; bottom: 32px;">
+    <div class="station-overlay-inner">
       <PhysicsLab client:load />
     </div>
   </div>

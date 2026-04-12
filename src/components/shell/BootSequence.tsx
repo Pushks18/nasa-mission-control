@@ -161,6 +161,20 @@ export default function BootSequence() {
               <span className="boot-cursor" style={{ marginLeft: 4 }}>&#9611;</span>
             </div>
           )}
+
+          {/* Creator credit */}
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 24,
+              fontSize: 10,
+              letterSpacing: 3,
+              color: '#374151',
+              fontFamily: 'ui-monospace, monospace',
+            }}
+          >
+            CREATED BY PUSHKARAJ BARADKAR
+          </div>
         </div>
       )}
 

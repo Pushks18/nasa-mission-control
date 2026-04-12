@@ -13,15 +13,28 @@ const stations = [
 ];
 ---
 
-<footer class="flex justify-start md:justify-center overflow-x-auto whitespace-nowrap border-t border-hud-green/20 bg-black/60 shrink-0 z-10">
-  {stations.map((s) => (
-    <button
-      data-station={s.id}
-      class="flex-1 flex flex-col items-center justify-center py-2 gap-0.5 border-r border-hud-green/10 cursor-pointer transition-all duration-200 hover:bg-white/5 last:border-r-0"
-      style={`color: ${s.color};`}
-    >
-      <span class="text-xs tracking-widest opacity-50">{s.fkey}</span>
-      <span class="text-xs tracking-[2px] font-bold">{s.label}</span>
-    </button>
-  ))}
-</footer>
+<div class="flex flex-col shrink-0 z-10">
+  <footer class="flex justify-start md:justify-center overflow-x-auto border-t border-hud-green/20 bg-black/60" style="scrollbar-width: none; -ms-overflow-style: none;">
+    {stations.map((s) => (
+      <button
+        data-station={s.id}
+        class="flex-none md:flex-1 flex flex-col items-center justify-center border-r border-hud-green/10 cursor-pointer transition-all duration-200 hover:bg-white/5 active:bg-white/10 last:border-r-0"
+        style={`color: ${s.color}; min-width: 64px; padding: 6px 4px;`}
+      >
+        <span style="font-size: 9px; letter-spacing: 2px; opacity: 0.5;">{s.fkey}</span>
+        <span style="font-size: 9px; letter-spacing: 1px; font-weight: 700;">{s.label}</span>
+      </button>
+    ))}
+  </footer>
+
+  <!-- Creator credit bar -->
+  <div class="text-center bg-black/60 border-t border-hud-green/10" style="padding: 3px 0; font-size: 9px; letter-spacing: 3px; color: #1f2937;">
+    CREATED BY PUSHKARAJ BARADKAR
+  </div>
+</div>
+
+<style>
+  footer::-webkit-scrollbar {
+    display: none;
+  }
+</style>

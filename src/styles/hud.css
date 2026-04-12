@@ -314,6 +314,26 @@
   margin: 0 0 12px 12px;
 }
 
+@media (max-width: 767px) {
+  #detail-overlay {
+    padding: 12px !important;
+    align-items: flex-start !important;
+    padding-top: 16px !important;
+  }
+
+  #detail-overlay > div {
+    padding: 14px !important;
+    max-width: 100% !important;
+    max-height: 88vh !important;
+  }
+
+  #detail-overlay img {
+    float: none !important;
+    max-width: 100% !important;
+    margin: 0 0 12px 0 !important;
+  }
+}
+
 /* ------------------------------------------------------------
    Generic fade-in (used by TARS and other animated elements)
    ------------------------------------------------------------ */
