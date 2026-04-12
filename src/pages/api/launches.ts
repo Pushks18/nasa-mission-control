@@ -13,7 +13,7 @@ export const GET: APIRoute = async () => {
       status: l.status?.abbrev || 'TBD',
     }));
     return new Response(JSON.stringify(launches), {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=3600' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=600' },
     });
   } catch {
     return new Response(JSON.stringify([]), { status: 502 });

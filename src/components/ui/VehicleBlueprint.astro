@@ -77,10 +77,10 @@ const detailHtml =
       <div class="vehicle-blueprint__spec-value">{crewCapacity}</div>
       <div class="vehicle-blueprint__spec-label">CREW</div>
     </div>
-    <div class="vehicle-blueprint__spec">
-      <div class="vehicle-blueprint__spec-value vehicle-blueprint__spec-value--sm">{missionType}</div>
-      <div class="vehicle-blueprint__spec-label">MISSION TYPE</div>
-    </div>
+  </div>
+  <div class="vehicle-blueprint__mission">
+    <div class="vehicle-blueprint__spec-label">MISSION TYPE</div>
+    <div class="vehicle-blueprint__spec-value vehicle-blueprint__spec-value--sm">{missionType}</div>
   </div>
 </div>
 
@@ -132,7 +132,7 @@ const detailHtml =
 
   .vehicle-blueprint__specs {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 0.5rem;
     padding-top: 0.5rem;
     border-top: 1px solid #60a5fa22;
@@ -144,19 +144,32 @@ const detailHtml =
 
   .vehicle-blueprint__spec-value {
     color: #60a5fa;
-    font-size: 0.875rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.3;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   .vehicle-blueprint__spec-value--sm {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
   }
 
   .vehicle-blueprint__spec-label {
-    font-size: 0.75rem;
+    font-size: 0.65rem;
     color: #94a3b8;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     margin-top: 0.2rem;
+  }
+
+  .vehicle-blueprint__mission {
+    padding-top: 0.4rem;
+    border-top: 1px solid #60a5fa11;
+    margin-top: 0.25rem;
+  }
+
+  .vehicle-blueprint__mission .vehicle-blueprint__spec-label {
+    margin-top: 0;
+    margin-bottom: 0.15rem;
   }
 </style>

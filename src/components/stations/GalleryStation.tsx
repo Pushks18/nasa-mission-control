@@ -37,6 +37,17 @@ interface CuratedCollection {
 
 const CURATED_COLLECTIONS: CuratedCollection[] = [
   {
+    title: "ARTEMIS II — APRIL 2026",
+    images: [
+      { src: "/images/artemis2/art002e009288.jpg", caption: "Artemis II crew — Wiseman, Glover, Koch, Hansen" },
+      { src: "/images/artemis2/art002e009301.jpg", caption: "Orion spacecraft near the Moon" },
+      { src: "/images/artemis2/art002e009302.jpg", caption: "Lunar flyby — first crewed lunar space since 1972" },
+      { src: "/images/artemis2/art002e009573.jpg", caption: "Earth from lunar distance" },
+      { src: "/images/artemis2/art002e015231.jpg", caption: "Splashdown and recovery, April 10 2026" },
+      { src: "/images/artemis2/jsc2026e020490.jpg", caption: "Crew portrait — JSC 2026" },
+    ]
+  },
+  {
     title: "APOLLO MISSIONS",
     images: [
       { src: "https://images-assets.nasa.gov/image/as11-40-5874/as11-40-5874~thumb.jpg", caption: "Buzz Aldrin on the Moon" },

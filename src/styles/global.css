@@ -41,6 +41,18 @@
 }
 
 /* ============================================================
+   Astro island height fix — ensures React islands with height:100%
+   work correctly when the parent has a defined height.
+   ============================================================ */
+astro-island {
+  display: block;
+}
+
+#welcome-content > astro-island {
+  height: 100%;
+}
+
+/* ============================================================
    Base reset
    ============================================================ */
 *,

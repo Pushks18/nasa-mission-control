@@ -2,7 +2,9 @@
 import { getCollection } from 'astro:content';
 
 const artemisItems = await getCollection('artemisRoadmap');
-const inhabitationItems = await getCollection('inhabitationRoadmap');
+
+const inhabitationItems = (await getCollection('inhabitationRoadmap'))
+  .sort((a, b) => a.data.stage - b.data.stage);
 
 const statusColors: Record<string, string> = {
   completed: '#4ade80',

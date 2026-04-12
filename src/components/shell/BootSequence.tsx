@@ -155,9 +155,9 @@ export default function BootSequence() {
           {showPrompt && (
             <div
               className="boot-fade-in"
-              style={{ fontSize: 11, color: '#4ade80', marginTop: 24, opacity: 0.6 }}
+              style={{ fontSize: 11, color: '#4ade80', marginTop: 24, opacity: 0.6, letterSpacing: 2 }}
             >
-              Select a station or press <span style={{ fontWeight: 'bold' }}>&#8984;K</span> to begin
+              SELECT A STATION TO BEGIN
               <span className="boot-cursor" style={{ marginLeft: 4 }}>&#9611;</span>
             </div>
           )}

@@ -13,7 +13,7 @@ export const GET: APIRoute = async () => {
       date: data.date,
       media_type: data.media_type,
     }), {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600' },
     });
   } catch {
     return new Response(JSON.stringify({ error: 'APOD unavailable' }), { status: 502 });

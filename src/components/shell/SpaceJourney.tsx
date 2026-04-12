@@ -83,7 +83,7 @@ const ERAS: EraSection[] = [
     color: '#4ade80',
     yOffset: 4600,
     events: [
-      { name: 'Artemis II', date: 'Upcoming', desc: 'First crew to the Moon since 1972', stationId: 'future' },
+      { name: 'Artemis II', date: 'Apr 2026', desc: 'First crew to lunar space since 1972 — completed', stationId: 'future' },
       { name: 'Mars Colony', date: '2040s', desc: 'Permanent settlement', stationId: 'future' },
       { name: 'Physics Lab', date: 'Interactive', desc: 'Simulate orbital mechanics', stationId: 'physics' },
     ],
@@ -276,7 +276,9 @@ export default function SpaceJourney() {
   }, []);
 
   // ── Derived values ──────────────────────────────────────────────────────
-  const maxScroll = SCROLL_HEIGHT - viewportH;
+  // Total scroll height: hero + eras + end CTA padding — scales with viewport
+  const totalHeight = Math.max(SCROLL_HEIGHT, viewportH + 120 + ERAS.length * 1000 + 800);
+  const maxScroll = totalHeight - viewportH;
   const progress = maxScroll > 0 ? scrollY / maxScroll : 0;
   const ambientBg = getAmbientColor(progress);
 
@@ -322,7 +324,7 @@ export default function SpaceJourney() {
       />
 
       {/* Scrollable content wrapper */}
-      <div style={{ position: 'relative', zIndex: 2, height: SCROLL_HEIGHT }}>
+      <div style={{ position: 'relative', zIndex: 2, height: totalHeight }}>
 
         {/* ── Hero section ────────────────────────────────────────────── */}
         <div
@@ -331,8 +333,11 @@ export default function SpaceJourney() {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: 'flex-start',
+            paddingTop: Math.max(48, viewportH * 0.18),
             position: 'relative',
+            zIndex: 10,
+            background: '#0a0e17',
           }}
         >
           <div
@@ -357,10 +362,10 @@ export default function SpaceJourney() {
           >
             {'M I S S I O N \u00A0 C O N T R O L'}
           </div>
-          <div style={{ fontSize: 14, color: '#f59e0b', marginTop: 32 }}>
+          <div style={{ fontSize: 14, color: '#f59e0b', marginTop: 20 }}>
             WELCOME, COMMANDER
           </div>
-          <div style={{ fontSize: 12, color: '#6b7280', marginTop: 8 }}>
+          <div style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>
             Explore 65+ years of human spaceflight
           </div>
 
@@ -369,10 +374,10 @@ export default function SpaceJourney() {
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: 8,
-              maxWidth: 400,
+              gap: 6,
+              maxWidth: 380,
               width: '100%',
-              marginTop: 32,
+              marginTop: 20,
               padding: '0 16px',
             }}
           >
@@ -407,8 +412,8 @@ export default function SpaceJourney() {
             ))}
           </div>
 
-          <div style={{ color: '#4b5563', fontSize: 12, marginTop: 16 }}>
-            Press a number key (1-9) or {'\u2318'}K to search
+          <div style={{ color: '#6b7280', fontSize: 11, marginTop: 12, letterSpacing: 2 }}>
+            PRESS 1 – 9 TO NAVIGATE
           </div>
 
           {/* Scroll indicator */}
@@ -449,14 +454,17 @@ export default function SpaceJourney() {
         })}
 
         {/* ── Layer 4: Era sections with 3D parallax ─────────────────── */}
-        {ERAS.map((era) => {
+        {ERAS.map((era, eraIdx) => {
+          // Always position eras below the hero section, 1000px apart
+          const dynamicYOffset = viewportH + 120 + eraIdx * 1000;
+
           const viewportCenter = scrollY + viewportH / 2;
-          const distance = era.yOffset - viewportCenter;
+          const distance = dynamicYOffset - viewportCenter;
           const normalizedDist = distance / viewportH;
 
-          const scale = Math.max(0.3, 1 - Math.abs(normalizedDist) * 0.5);
-          const opacity = Math.max(0, 1 - Math.abs(normalizedDist) * 1.2);
-          const translateZ = normalizedDist * -200;
+          const scale = Math.max(0.5, 1 - Math.abs(normalizedDist) * 0.3);
+          const opacity = Math.max(0, 1 - Math.abs(normalizedDist) * 0.85);
+          const translateZ = normalizedDist * -80;
 
           if (opacity <= 0) return null;
 
@@ -465,7 +473,7 @@ export default function SpaceJourney() {
               key={era.id}
               style={{
                 position: 'absolute',
-                top: era.yOffset,
+                top: dynamicYOffset,
                 left: '50%',
                 transform: `translateX(-50%) scale(${scale}) perspective(1000px) translateZ(${translateZ}px)`,
                 opacity,
@@ -515,18 +523,20 @@ export default function SpaceJourney() {
                     key={j}
                     onClick={() => navigateToStation(event.stationId)}
                     style={{
-                      border: `1px solid ${era.color}22`,
+                      border: `1px solid ${era.color}55`,
                       borderRadius: 8,
                       padding: 14,
-                      background: 'rgba(0,0,0,0.5)',
+                      background: 'rgba(10,14,23,0.92)',
                       cursor: 'pointer',
-                      transition: 'background 0.2s',
+                      transition: 'background 0.2s, border-color 0.2s',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = `${era.color}11`;
+                      e.currentTarget.style.background = `${era.color}18`;
+                      e.currentTarget.style.borderColor = `${era.color}99`;
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(0,0,0,0.5)';
+                      e.currentTarget.style.background = 'rgba(10,14,23,0.92)';
+                      e.currentTarget.style.borderColor = `${era.color}55`;
                     }}
                   >
                     <div
@@ -554,7 +564,7 @@ export default function SpaceJourney() {
         <div
           style={{
             position: 'absolute',
-            top: 5600,
+            top: viewportH + 120 + ERAS.length * 1000,
             width: '100%',
             textAlign: 'center',
             padding: '40px 0',

@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
       altitude: 420,
       velocity: 27580,
     }), {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=5' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=5, s-maxage=10, stale-while-revalidate=30' },
     });
   } catch {
     return new Response(JSON.stringify({ error: 'ISS data unavailable' }), { status: 502 });

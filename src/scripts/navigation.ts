@@ -170,20 +170,31 @@ export async function activateStation(id: StationId): Promise<void> {
 
 // ─── Detail overlay ───────────────────────────────────────────────────────────
 
+function hideOverlay(overlay: HTMLElement) {
+  overlay.style.display = 'none';
+  overlay.style.pointerEvents = 'none';
+}
+
+function showOverlay(overlay: HTMLElement) {
+  overlay.style.display = 'flex';
+  overlay.style.pointerEvents = 'auto';
+}
+
 function showDetail(html: string) {
   let overlay = document.getElementById('detail-overlay');
   if (!overlay) {
     overlay = document.createElement('div');
     overlay.id = 'detail-overlay';
     overlay.style.cssText =
-      'position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:40px;';
+      'position:fixed;inset:0;z-index:150;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:40px;pointer-events:none;';
 
     overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) overlay!.classList.add('hidden');
+      const target = e.target as HTMLElement;
+      if (target === overlay || target.closest('[data-close-overlay]')) hideOverlay(overlay!);
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') overlay?.classList.add('hidden');
+      if (e.key === 'Escape' && overlay) hideOverlay(overlay);
     });
 
     document.body.appendChild(overlay);
@@ -191,11 +202,11 @@ function showDetail(html: string) {
 
   overlay.innerHTML = `
     <div style="max-width:700px;width:100%;max-height:80vh;overflow-y:auto;background:#0f1219;border:1px solid rgba(74,222,128,0.2);border-radius:8px;padding:24px;color:#e5e7eb;font-family:ui-monospace,monospace;">
-      <button onclick="this.closest('#detail-overlay').classList.add('hidden')" style="float:right;background:none;border:1px solid rgba(255,255,255,0.2);color:#999;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:monospace;">ESC</button>
+      <button data-close-overlay style="float:right;background:none;border:1px solid rgba(255,255,255,0.2);color:#999;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:monospace;">ESC</button>
       ${html}
     </div>
   `;
-  overlay.classList.remove('hidden');
+  showOverlay(overlay);
 }
 
 // ─── Init ─────────────────────────────────────────────────────────────────────

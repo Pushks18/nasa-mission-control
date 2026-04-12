@@ -14,7 +14,7 @@ export const GET: APIRoute = async () => {
       rover: p.rover.name,
     }));
     return new Response(JSON.stringify(photos), {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=3600' },
     });
   } catch {
     return new Response(JSON.stringify([]), { status: 502 });

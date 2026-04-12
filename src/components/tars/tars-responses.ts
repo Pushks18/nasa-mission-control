@@ -619,32 +619,31 @@ export const RESPONSES: TarsResponse[] = [
         honestyRange: [60, 100],
         humorRange: [60, 100],
         responses: [
-          "Artemis II: Reid Wiseman (Commander), Victor Glover (Pilot), Christina Koch, Jeremy Hansen (Mission Specialists). Four humans on a free-return trajectory around the Moon — first crewed lunar flyby since Apollo 17 in 1972. A 52-year gap. Patience is a virtue.",
-          "Artemis II crew: Reid Wiseman, Victor Glover, Christina Koch, Jeremy Hansen. The first Canadian astronaut to go beyond LEO. The first woman to go to the Moon's vicinity. The SLS Block 1 will send them on a 10-day mission around the Moon. We're returning.",
-          "Next mission: Artemis II. Four astronauts, SLS/Orion, free-return lunar trajectory. Victor Glover will be the first Black astronaut on a lunar mission. Christina Koch will be the first woman. 2024-2025 launch window. The Artemis era is here.",
+          "Artemis II: COMPLETED. April 2026. Reid Wiseman, Victor Glover, Christina Koch, Jeremy Hansen flew a 10-day free-return trajectory around the Moon and came back. First humans in lunar space since Apollo 17 — a 54-year gap, closed. They stuck the landing.",
+          "Artemis II is done. Wiseman, Glover, Koch, Hansen went around the Moon and returned to Earth on April 10, 2026. Victor Glover — first Black astronaut in lunar space. Christina Koch — first woman. Jeremy Hansen — first Canadian beyond LEO. History, delivered on time.",
         ],
       },
       {
         honestyRange: [60, 100],
         humorRange: [0, 59],
         responses: [
-          "Artemis II: Commander Reid Wiseman, Pilot Victor Glover, Mission Specialists Christina Koch and Jeremy Hansen. Free-return lunar trajectory, ~10-day mission. SLS/Orion stack.",
-          "Artemis II crew: Wiseman, Glover, Koch, Hansen. Crewed lunar flyby, no landing. First crewed Moon mission since Apollo 17 (1972).",
+          "Artemis II: completed April 2026. Commander Reid Wiseman, Pilot Victor Glover, Mission Specialists Christina Koch and Jeremy Hansen. 10-day lunar flyby, free-return trajectory. Crew recovered successfully.",
+          "Artemis II — status: complete. Wiseman, Glover, Koch, Hansen. Crewed lunar flyby, no landing. Returned April 10, 2026. First crewed Moon mission since Apollo 17.",
         ],
       },
       {
         honestyRange: [0, 59],
         humorRange: [60, 100],
         responses: [
-          "Artemis II: four humans going around the Moon. I'm {honesty}% certain they're excited. The crew is Wiseman, Glover, Koch, Hansen. Only one of them is Canadian. Guess which.",
-          "Next crewed lunar mission: Artemis II. Wiseman, Glover, Koch, Hansen. Going around the Moon — not landing. Baby steps. I'm {honesty}% supportive.",
+          "Artemis II is done. Four humans went around the Moon and came back. I'm {honesty}% sure they had a great view. Crew: Wiseman, Glover, Koch, Hansen. One of them is Canadian. All of them are heroes.",
+          "Mission status: complete. Wiseman, Glover, Koch, Hansen went to the Moon's neighborhood and returned April 10, 2026. Baby steps that turned out to be giant leaps. I'm {honesty}% moved.",
         ],
       },
       {
         honestyRange: [0, 59],
         humorRange: [0, 59],
         responses: [
-          "Artemis II. Wiseman, Glover, Koch, Hansen. Free-return lunar trajectory. SLS/Orion.",
+          "Artemis II. Completed April 2026. Wiseman, Glover, Koch, Hansen. Lunar flyby, safe return.",
         ],
       },
     ],
